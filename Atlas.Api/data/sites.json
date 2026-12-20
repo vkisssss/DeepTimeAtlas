@@ -1526,6 +1526,17 @@
     "SpeciesId": 6,
     "ImageUrl": "https://pueblosoriginarios.com/primeros/imagenes/piedra_museo/punta.jpg",
     "AlternativeTaxonomy": "Stratified Late Pleistocene–Early Holocene rockshelter (Locality AEP-1) on the Deseado Massif in Santa Cruz Province, southern Patagonia, Argentina, overlooking a paleolagoon. Excavated primarily by Laura Miotti starting in the 1990s; no hominin skeletal remains were found, so attribution to Homo sapiens rests on archaeological context. The lower occupation (Unit 6) yielded unifacial tools, megafaunal remains (extinct horse Hippidion saldiasi, ground sloth Mylodon, extinct camelid Lama gracilis), and modern guanaco/rhea, dated to roughly 10.4–11.6 ka uncalibrated 14C BP (~12.2–13.4 ka cal BP), though a contested older outlier reached ~12.89 ka 14C BP (~15.4 ka cal BP). The overlying Unit 4/5 (~9.2–10.4 ka 14C BP / ~10.5–12.3 ka cal BP) produced classic Fishtail projectile points (puntas cola de pescado). Positioned shortly after Monte Verde II (Id: 134) and contemporaneous with North American Clovis (Blackwater Draw, Id: 122; Anzick-1, Id: 120) and Cueva de las Manos (Id: 135), Piedra Museo documents early human adaptation to arid Patagonian steppes and extinct megafauna."
+  },
+  {
+    "Id": 137,
+    "Name": "Fell's Cave (Cueva Fell)",
+    "Location": "Chile",
+    "Latitude": -52.05,
+    "Longitude": -69.92,
+    "Age": "About 12.5-13.2 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://www.researchgate.net/publication/339877806/figure/fig5/AS:868241366867973@1584016281589/Examples-of-Fell-or-fishtail-points-recovered-in-the-middle-Negro-River-basin-a-and.png",
+    "AlternativeTaxonomy": "Stratified Late Pleistocene–Holocene lava-tube cave in the Pali Aike volcanic field near the Strait of Magellan (Magallanes Region, southernmost Chile). Excavated in 1936–1937 by Junius Bird (with later work by John Fell and others); no hominin skeletal remains are securely linked to the earliest layer, so attribution to Homo sapiens rests on archaeological context. Basal Fell I deposits yielded classic Fishtail (Fell) projectile points, scrapers, bone tools, hearths, and burned fauna (native horse Hippidion, Mylodon ground sloth, guanaco, fox), dated to ~10.7–11.1 ka uncalibrated 14C BP (~12.5–13.2 ka cal BP; older ~12.7 ka 14C claims are disputed). One of the oldest dated sites in southernmost South America, it anchors the Fell/Fishtail horizon alongside Piedra Museo (Id: 136) and follows Monte Verde II (Id: 134), later hosting human cremations in Holocene levels."
   }
   
 
