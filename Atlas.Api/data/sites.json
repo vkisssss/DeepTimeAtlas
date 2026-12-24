@@ -1537,6 +1537,127 @@
     "SpeciesId": 6,
     "ImageUrl": "https://www.researchgate.net/publication/339877806/figure/fig5/AS:868241366867973@1584016281589/Examples-of-Fell-or-fishtail-points-recovered-in-the-middle-Negro-River-basin-a-and.png",
     "AlternativeTaxonomy": "Stratified Late Pleistocene–Holocene lava-tube cave in the Pali Aike volcanic field near the Strait of Magellan (Magallanes Region, southernmost Chile). Excavated in 1936–1937 by Junius Bird (with later work by John Fell and others); no hominin skeletal remains are securely linked to the earliest layer, so attribution to Homo sapiens rests on archaeological context. Basal Fell I deposits yielded classic Fishtail (Fell) projectile points, scrapers, bone tools, hearths, and burned fauna (native horse Hippidion, Mylodon ground sloth, guanaco, fox), dated to ~10.7–11.1 ka uncalibrated 14C BP (~12.5–13.2 ka cal BP; older ~12.7 ka 14C claims are disputed). One of the oldest dated sites in southernmost South America, it anchors the Fell/Fishtail horizon alongside Piedra Museo (Id: 136) and follows Monte Verde II (Id: 134), later hosting human cremations in Holocene levels."
+  },
+  {
+    "Id": 138,
+    "Name": "Fertile Crescent (Neolithic Revolution / Early Agriculture)",
+    "Location": "Southwest Asia",
+    "Latitude": 35.85,
+    "Longitude": 38.55,
+    "Age": "About 10-12 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://archaeology.yu.edu.jo/images/manjal_e.jpg",
+    "AlternativeTaxonomy": "Macro-regional center of early plant and animal domestication spanning the Levant, southeastern Anatolia, and the Zagros foothills (modern Syria, Jordan, Israel/Palestine, Lebanon, Turkey, Iraq, and Iran). Unlike single-site entries in the atlas, this record marks the Neolithic transition (coordinates centered on the Middle Euphrates core, e.g., Abu Hureyra / Tell Mureybet). Starting with sedentary Natufian foragers (~14.5–11.5 ka cal BP) and accelerating during the Pre-Pottery Neolithic A–B (PPNA–PPNB, ~11.6–8.2 ka cal BP), Homo sapiens independently cultivated and domesticated the 'founder crops' (einkorn and emmer wheat, barley, lentils, peas, chickpeas, bitter vetch, and flax) alongside herd animals (sheep, goats, cattle, and pigs). Rather than a sudden single invention, archaeobotanical evidence shows a protracted, multicentric process driven by post-glacial warming, Younger Dryas climatic stress, and growing sedentism, which subsequently dispersed westward into Europe and eastward toward South Asia."
+  },
+  {
+    "Id": 139,
+    "Name": "Yangtze & Yellow River Basins (Early Agriculture in China)",
+    "Location": "China",
+    "Latitude": 31.50,
+    "Longitude": 117.50,
+    "Age": "About 8-10 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://en.chnmuseum.cn/collections_577/collection_highlights_608/archaeological_discoveries_609/202109/P020210927569293505457.jpg",
+    "AlternativeTaxonomy": "Macro-regional dual center of independent plant and animal domestication in East Asia (coordinates centered between the middle-lower Yangtze and Yellow River basins). Beginning around ~10–9 ka cal BP, Homo sapiens communities developed two distinct agricultural packages: wetland rice (Oryza sativa) in the warm, humid Yangtze River valley (e.g., Shangshan, Pengtoushan, Kuahuqiao, Hemudu) and dryland millets—broomcorn (Panicum miliaceum) and foxtail (Setaria italica)—across the Loess Plateau and Yellow River basin (e.g., Nanzhuangtou, Cishan, Peiligang, Xinglonggou). Pigs (Sus scrofa) and dogs were domesticated early alongside these crops. As in the Fertile Crescent (Id: 138), archaeobotany shows a gradual multi-millennial transition from wild harvesting to full domestication (~8–6 ka cal BP), laying the economic foundations for East Asian Neolithic cultures and later dispersals into Southeast Asia and the Pacific."
+  },
+  {
+    "Id": 140,
+    "Name": "New Guinea Highlands (Kuk Swamp / Early Agriculture)",
+    "Location": "Papua New Guinea",
+    "Latitude": -5.78,
+    "Longitude": 144.33,
+    "Age": "About 7-10 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://whc.unesco.org/uploads/thumbs/site_0887_0008-1000-1458-20231018165439-q90.webp",
+    "AlternativeTaxonomy": "Independent center of early tropical horticulture in the Wahgi Valley (Western Highlands Province, Papua New Guinea), anchored by the UNESCO World Heritage site of Kuk Swamp (~1,560 m asl; excavated by Jack Golson, Tim Denham, and colleagues). Beginning around ~10 ka cal BP, Homo sapiens communities managed wetland margins and shifted to deliberate mound cultivation and drainage-ditch networks by ~7–6.5 ka cal BP (Denham et al., 2003, Science). Rather than cereal grains, New Guinea farmers independently domesticated vegetatively propagated plants—notably taro (Colocasia esculenta), bananas (Musa spp., Australimusa/Eumusa), yams (Dioscorea spp.), and sugarcane (Saccharum officinarum). Along with the Fertile Crescent (Id: 138) and China (Id: 139), Kuk Swamp proves agriculture arose independently in Melanesia without external cereal-farming influence."
+  },
+  {
+    "Id": 141,
+    "Name": "Nenana Complex (Dry Creek / Moose Creek)",
+    "Location": "United States",
+    "Latitude": 63.92,
+    "Longitude": -148.98,
+    "Age": "About 13-13.8 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "http://lithiccastinglab.com/images/moosecreekchindadnlrg.jpg",
+    "AlternativeTaxonomy": "Early Beringian Upper Paleolithic / Paleoindian lithic complex centered in the Nenana River valley of interior Alaska (key sites: Dry Creek Component I, Walker Road, Moose Creek, Owl Ridge). No hominin skeletal remains are directly linked to the complex; attribution to Homo sapiens rests on archaeological context. Dated roughly between ~11.8–11.1 ka uncalibrated 14C BP (~13.8–13.0 ka cal BP), Nenana is defined by small, thin teardrop- and triangular-shaped bifacial Chindadn projectile points, blades, end scrapers, and gravers—notably lacking the wedge-shaped microblade cores diagnostic of the slightly younger Denali complex and the slightly older Swan Point (Id: 117). Because Nenana predates or overlaps the earliest North American Clovis (Blackwater Draw, Id: 122; Anzick-1, Id: 120), it is frequently cited as a northern precursor or parallel tradition to Clovis, though archaeologists debate whether the lack of microblades reflects a distinct cultural migration or simply seasonal/functional site differences."
+  },
+  {
+    "Id": 142,
+    "Name": "Kennewick Man (The Ancient One)",
+    "Location": "United States",
+    "Latitude": 46.23,
+    "Longitude": -119.14,
+    "Age": "About 8.4-8.6 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Kennewick_Man.jpg/960px-Kennewick_Man.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "AlternativeTaxonomy": "Nearly complete Early Holocene Homo sapiens skeleton of an adult male (~40–50 years old) discovered in July 1996 eroding from the bank of the Columbia River (Columbia Park, Kennewick, Washington, USA). Radiocarbon dating places him at ~8.4–8.6 ka cal BP (~7.6 ka uncalibrated 14C BP; with marine/salmon dietary reservoir corrections factored in). A stone Cascade projectile point was found embedded and healed inside his right hip bone (ilium). Early craniofacial analyses noted narrower, less typically modern Native American traits, sparking a fierce two-decade legal battle under NAGPRA and hypotheses linking him to coastal East Asians or Ainu. In 2015, whole-genome sequencing (Rasmussen et al., Nature) settled the debate: Kennewick Man was genetically closest to modern Native Americans—especially tribes of the Pacific Northwest—and shared direct ancestry with the Clovis-era Anzick-1 child (Id: 120), reinforcing the same ancient-DNA lesson as Naia (Id: 130) and Peñón Woman (Id: 129). Following federal legislation in 2016, his remains were returned and reburied by a coalition of five regional tribes in February 2017."
+  },
+  {
+    "Id": 143,
+    "Name": "Buhl Woman (Buhl Burial, 10TF1019)",
+    "Location": "United States",
+    "Latitude": 42.59,
+    "Longitude": -114.76,
+    "Age": "About 12.6 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzmQy8abVXEHuBi4rrr2S6xtTqnVI07dYv7FzHEUHwEg&s=10",
+    "AlternativeTaxonomy": "Nearly complete Late Pleistocene Homo sapiens skeleton of a young female (~17–21 years old) accidentally uncovered in January 1989 in a gravel quarry near Buhl (Twin Falls County, Idaho, USA; Green et al., 1998, American Antiquity). Buried with grave goods including a finely flaked obsidian biface/stemmed point (resembling Western Stemmed Tradition), an eyed bone needle, and carved bone fragments. Direct AMS radiocarbon dating of bone collagen yielded ~10,675 ± 95 uncalibrated 14C BP (~12.5–12.8 ka cal BP), making her contemporaneous with Clovis-era Anzick-1 (Id: 120) and Peñón Woman (Id: 129), and significantly older than Kennewick Man (Id: 142). Stable isotope analysis indicated a diet combining terrestrial game and riverine/anadromous fish (salmon). Heavy tooth wear and enamel hypoplasias pointed to a gritty diet and childhood nutritional stress. No ancient DNA was recovered before the remains were repatriated and reburied by the Shoshone-Bannock Tribes in 1991."
+  },
+  {
+    "Id": 144,
+    "Name": "Spirit Cave Man (Spirit Cave Mummy, 26CH1)",
+    "Location": "United States",
+    "Latitude": 39.46,
+    "Longitude": -118.59,
+    "Age": "About 10.6-11.5 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Spirit_Cave_Mummy.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+    "AlternativeTaxonomy": "Early Holocene partially mummified Homo sapiens burial (adult male, ~40–55 years old) discovered in 1940 by Sydney and Georgia Wheeler in Spirit Cave near Fallon (Churchill County, western Nevada, USA). Wrapped in a rabbit-skin robe, tule matting, and moccasins, it was initially thought to be ~1.5–2 ka until 1990s AMS radiocarbon dating revised it to ~9.4 ka uncalibrated 14C BP (~10.6–11.5 ka cal BP; older estimates reflect calibration/context differences). Long cited alongside Kennewick Man (Id: 142) in NAGPRA disputes over 'Paleoamerican' cranial morphology, whole-genome sequencing (Moreno-Mayar et al., 2018, Science) proved direct genetic continuity with Native Americans—matching the lesson of Anzick-1 (Id: 120) and Naia (Id: 130). Repatriated to the Fallon Paiute-Shoshone Tribe and reburied."
+  },
+  {
+    "Id": 145,
+    "Name": "Agate Basin Site (48NO201 / Agate Basin Horizon)",
+    "Location": "United States",
+    "Latitude": 44.13,
+    "Longitude": -104.22,
+    "Age": "About 11.3-12.5 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTj4e1dqo5AIKMNlQ_k0Xuj2SGqrwH0PrWnnShQRKZlOBgJWF3XVFPDsg&s=10",
+    "AlternativeTaxonomy": "Stratified Paleoindian bison-kill and campsite complex in Moss Agate Arroyo (Niobrara County, eastern Wyoming, USA; 48NO201), excavated from the 1940s–1960s (Frank H. H. Roberts Jr., William Bass) and systematically re-investigated in 1975–1980 by George C. Frison and Dennis J. Stanford. No hominin skeletal remains were recovered; attribution to Homo sapiens rests on archaeological context. The diagnostic Agate Basin horizon (~10.0–10.5 ka uncalibrated 14C BP / ~11.3–12.5 ka cal BP) lies stratigraphically above Folsom and below Hell Gap, featuring long, slender, unfluted lanceolate projectile points with ground edges and convex/straight bases, alongside mass-kill bonebeds of extinct Bison antiquus. Bridges the transition from Clovis/Folsom (Blackwater Draw, Id: 122; Anzick-1, Id: 120) to later Plains Plano traditions."
+  },
+  {
+    "Id": 146,
+    "Name": "Mujer de Las Palmas (Woman of Las Palmas)",
+    "Location": "Mexico",
+    "Latitude": 20.19,
+    "Longitude": -87.48,
+    "Age": "About 10-12 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROYahq991LJbWvx9JhJgi5NBictA-Ey4bE_XkFYB8Uap1JaaxSy-2lFvM&s=10",
+    "AlternativeTaxonomy": "Late Pleistocene to Early Holocene Homo sapiens partial skeleton of an adult female (~44–50 years old, ~152 cm tall) discovered in 2002 by cave divers (Jim Coke and collaborators) inside the flooded Las Palmas limestone cave near Tulum (Quintana Roo, Yucatán Peninsula, Mexico), and recovered by INAH (Arturo González González) in 2006. She was found curled on her side in a posture interpreted as a deliberate burial placed when the cave was dry, prior to post-glacial sea-level rise. Dating remains cautious because immersion leached bone collagen; radiocarbon estimates on associated charcoal/calcite context and morphological comparisons place her broadly at ~10–12 ka cal BP (sometimes cited as ~10–13 ka). Like Naia (Id: 130) from nearby Hoyo Negro and Peñón Woman (Id: 129), her cranium displays generalized 'Paleoamerican' proportions once invoked for separate non-Beringian migrations, though ancient DNA from Naia (Id: 130) and later regional finds showed such variation falls within founding Native American lineages."
+  },
+  {
+    "Id": 147,
+    "Name": "Sumidouro Cave (Gruta do Sumidouro / Lagoa Santa)",
+    "Location": "Brazil",
+    "Latitude": -19.53,
+    "Longitude": -43.93,
+    "Age": "About 8-10 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://i0.wp.com/www.world-archaeology.com/wp-content/uploads/2017/01/Oldest-Decapitation-of-the-New-World-1.jpg?resize=299%2C400&ssl=1",
+    "AlternativeTaxonomy": "Karst cave and Early Holocene Homo sapiens bonebed in the Lagoa Santa region (Minas Gerais, central Brazil), excavated in 1843 by Peter Lund. Yielded roughly 30 human crania—the largest single-site Paleoindian cranial sample—alongside extinct megafauna in reworked cave deposits. Associated contexts and regional dates point to ~8–10 ka cal BP (with reservoir-effect caveats on shell/breccia dates). Historically central to the 'Paleoamerican' vs. Native American cranial debate (Neves, Hubbe & Piló, 2007), paralleling Peñón Woman (Id: 129), Naia (Id: 130), and Mujer de Las Palmas (Id: 146)."
+  },
+  {
+    "Id": 148,
+    "Name": "Luzia Woman (Lapa Vermelha IV)",
+    "Location": "Brazil",
+    "Latitude": -19.63,
+    "Longitude": -43.99,
+    "Age": "About 11.5 thousand ya.",
+    "SpeciesId": 6,
+    "ImageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Esqueleto_de_Luzia_01.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+    "AlternativeTaxonomy": "Early Holocene Homo sapiens partial skeleton of a young adult female (~20–25 years old, ~150 cm tall) excavated in 1974–1975 by Annette Laming-Emperaire in the Lapa Vermelha IV rockshelter (Lagoa Santa region, Minas Gerais, Brazil). Radiocarbon dating of associated sediments and charcoal places her at ~11.5 ka cal BP (originally cited as ~11–11.5 ka). Her narrow, projecting 'Paleoamerican' skull made her the centerpiece of Walter Neves's 'Two Main Biological Components' model, which argued for an earlier Australo-Melanesian-like migration into the Americas separate from East Asian-derived Native Americans. However, ancient DNA from coeval Lagoa Santa individuals (Posth et al., 2018, Cell; Moreno-Mayar et al., 2018, Science)—alongside Naia (Id: 130) and Spirit Cave Man (Id: 144)—demonstrated exclusively Native American ancestry rooted in Beringia. Severely damaged during the 2018 National Museum of Brazil fire, most of the skull fragments were later recovered and partially restored."
   }
   
 
