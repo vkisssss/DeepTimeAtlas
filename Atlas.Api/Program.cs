@@ -52,8 +52,8 @@ app.MapGet("/", async context =>
 });
 
 app.UseHttpsRedirection();
-app.UseAuthorization();
 app.UseCors();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
