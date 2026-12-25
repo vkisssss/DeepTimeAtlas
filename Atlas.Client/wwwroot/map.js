@@ -1,6 +1,7 @@
 ﻿window.atlasState = {
     map: null,
-    routeItems: []
+    routeItems: [],
+    siteItems: []
 };
 
 window.loadMap = (sites, initialMa = 0.80) => {
@@ -22,11 +23,33 @@ window.loadMap = (sites, initialMa = 0.80) => {
 
     window.atlasState.map = map;
     window.atlasState.routeItems = [];
+    window.atlasState.siteItems = [];
 
     initMigrationRoutes(map);
     initSiteMarkers(map, sites);
     window.updateTimeline(initialMa);
 };
+
+// Парсим диапазон возраста в Ma (миллионах лет назад)
+// Например, "About 2-5.5 thousand ya." -> { startMa: 0.0055, endMa: 0.002 }
+function parseAgeRangeMa(ageStr) {
+    if (!ageStr) return { startMa: 0, endMa: 0 };
+    const str = ageStr.toLowerCase();
+    const nums = str.match(/[\d]+(?:[.,]\d+)?/g);
+    if (!nums || nums.length === 0) return { startMa: 0, endMa: 0 };
+
+    const vals = nums.map(n => parseFloat(n.replace(',', '.')));
+    let factor = 1 / 1000000.0;
+    if (str.includes('million') || str.includes('ma')) {
+        factor = 1;
+    } else if (str.includes('thousand') || str.includes('ka')) {
+        factor = 1 / 1000.0;
+    }
+
+    const startMa = Math.max(...vals) * factor;
+    const endMa = Math.min(...vals) * factor;
+    return { startMa, endMa };
+}
 
 function initSiteMarkers(map, sites) {
     if (!sites) return;
@@ -40,7 +63,7 @@ function initSiteMarkers(map, sites) {
     });
 
     sites.forEach(site => {
-        const marker = L.marker([site.latitude, site.longitude], { icon: siteIcon }).addTo(map);
+        const marker = L.marker([site.latitude, site.longitude], { icon: siteIcon });
 
         const imageUrl = site.imageUrl
             || site.image
@@ -141,6 +164,13 @@ function initSiteMarkers(map, sites) {
         marker.on('popupclose', function () {
             isPinned = false;
         });
+
+        const range = parseAgeRangeMa(site.age);
+        window.atlasState.siteItems.push({
+            marker,
+            appearMa: typeof site.appearMa === 'number' ? site.appearMa : range.startMa,
+            endMa: typeof site.endMa === 'number' ? site.endMa : range.endMa
+        });
     });
 }
 
@@ -238,6 +268,66 @@ function initMigrationRoutes(map) {
                     ]
                 }
             ]
+        },
+        {
+            label: '<span class="wave-item"><span class="wave-swatch" style="color:#8e44ad; border-top-style:solid;"></span><span><span class="wave-title">Out of Africa II</span><span class="wave-age">0.12–0.04 Ma</span></span></span>',
+            color: '#8e44ad',
+            dashArray: null,
+            routes: [
+                {
+                    name: 'Southern Route to Australia (Sahul)',
+                    species: 'Homo sapiens',
+                    age: '~70 – 50 ka',
+                    startMa: 0.070,
+                    endMa: 0.050,
+                    desc: 'Coastal dispersal of modern humans across Arabia, South Asia, and Sundaland to Australia.',
+                    coords: [
+                        [11.50, 42.50], [16.00, 52.00], [25.00, 62.00],
+                        [18.00, 73.00], [10.00, 80.00], [12.00, 99.00],
+                        [2.00, 103.00], [-8.00, 115.00], [-14.00, 130.00]
+                    ]
+                },
+                {
+                    name: 'Dispersal into Europe',
+                    species: 'Homo sapiens',
+                    age: '~55 – 40 ka',
+                    startMa: 0.055,
+                    endMa: 0.040,
+                    desc: 'Expansion from the Levant and Anatolia into Europe (overlapping with Neanderthals).',
+                    coords: [
+                        [32.68, 35.55], [37.50, 36.00], [40.50, 29.00],
+                        [43.00, 23.00], [46.50, 16.00], [48.50, 10.00], [44.50, 1.50]
+                    ]
+                }
+            ]
+        },
+        {
+            label: '<span class="wave-item"><span class="wave-swatch" style="color:#16a085; border-top-style:dashed;"></span><span><span class="wave-title">Peopling of the Americas</span><span class="wave-age">25–12 ka</span></span></span>',
+            color: '#16a085',
+            dashArray: '6, 6',
+            routes: [
+                {
+                    name: 'Beringia to North & South America',
+                    species: 'Homo sapiens',
+                    age: '~25 – 12 ka',
+                    startMa: 0.025,
+                    endMa: 0.012,
+                    desc: 'Migration across Beringia into North America and southward along the Pacific coast to Monte Verde.',
+                    coords: [
+                        [62.00, 145.00],  // Сибирь / Колыма
+                        [66.00, 170.00],  // Чукотка
+                        [65.50, 185.00],  // Берингия / пролив (180° -> 185°)
+                        [64.50, 195.00],  // Аляска (-165° + 360°)
+                        [60.00, 220.00],  // Западная Канада (-140° + 360°)
+                        [48.00, 236.00],  // Вашингтон / Орегон (-124° + 360°)
+                        [34.00, 242.00],  // Калифорния (-118° + 360°)
+                        [19.00, 260.00],  // Мексика (-100° + 360°)
+                        [8.00, 280.00],   // Панамский перешеек (-80° + 360°)
+                        [-10.00, 282.00], // Перу (-78° + 360°)
+                        [-41.50, 286.80]  // Монте-Верде (-73.2° + 360°)
+                    ]
+                }
+            ]
         }
     ];
 
@@ -250,7 +340,7 @@ function initMigrationRoutes(map) {
             const polyline = L.polyline([], {
                 color: wave.color,
                 weight: 3,
-                opacity: 0.85,
+                opacity: 0.9,
                 dashArray: wave.dashArray,
                 smoothFactor: 1.5
             });
@@ -263,27 +353,11 @@ function initMigrationRoutes(map) {
                 </div>
             `);
 
-            let decorator = null;
-            if (typeof L.polylineDecorator === 'function') {
-                decorator = L.polylineDecorator([], {
-                    patterns: [
-                        {
-                            offset: '100%',
-                            repeat: 0,
-                            symbol: L.Symbol.arrowHead({
-                                pixelSize: 13,
-                                polygon: false,
-                                pathOptions: { stroke: true, color: wave.color, weight: 3 }
-                            })
-                        }
-                    ]
-                });
-            }
-
             window.atlasState.routeItems.push({
                 layerGroup,
                 polyline,
-                decorator,
+                decorator: null,
+                color: wave.color,
                 coords: route.coords,
                 startMa: route.startMa,
                 endMa: route.endMa
@@ -301,6 +375,32 @@ function initMigrationRoutes(map) {
 }
 
 window.updateTimeline = (currentMa) => {
+    const map = window.atlasState.map;
+    if (!map) return;
+
+    // 1. МЕТКИ: появляются по appearMa и НЕ пропадают, но старые плавно тускнеют
+    window.atlasState.siteItems.forEach(item => {
+        const shouldShow = currentMa <= item.appearMa;
+        const onMap = map.hasLayer(item.marker);
+
+        if (shouldShow && !onMap) {
+            item.marker.addTo(map);
+        } else if (!shouldShow && onMap) {
+            map.removeLayer(item.marker);
+        }
+
+        if (shouldShow) {
+            let opacity = 1.0;
+            if (currentMa < item.endMa) {
+                const ageDiff = item.endMa - currentMa;
+                const fade = Math.min(1, ageDiff / 0.15);
+                opacity = 1.0 - fade * 0.65;
+            }
+            item.marker.setOpacity(opacity);
+        }
+    });
+
+    // 2. СТРЕЛКИ: всегда яркие (0.9) и пересобирают наконечник при росте
     window.atlasState.routeItems.forEach(item => {
         let progress = 0;
         if (currentMa <= item.endMa) {
@@ -311,24 +411,46 @@ window.updateTimeline = (currentMa) => {
 
         const partialCoords = getInterpolatedCoords(item.coords, progress);
 
+        if (item.decorator && item.layerGroup.hasLayer(item.decorator)) {
+            item.layerGroup.removeLayer(item.decorator);
+            item.decorator = null;
+        }
+
         if (partialCoords.length < 2) {
             if (item.layerGroup.hasLayer(item.polyline)) {
                 item.layerGroup.removeLayer(item.polyline);
             }
-            if (item.decorator && item.layerGroup.hasLayer(item.decorator)) {
-                item.layerGroup.removeLayer(item.decorator);
-            }
         } else {
             item.polyline.setLatLngs(partialCoords);
+            item.polyline.setStyle({
+                opacity: 0.9,
+                weight: 3
+            });
+
             if (!item.layerGroup.hasLayer(item.polyline)) {
                 item.layerGroup.addLayer(item.polyline);
             }
 
-            if (item.decorator) {
-                item.decorator.setPaths(partialCoords);
-                if (!item.layerGroup.hasLayer(item.decorator)) {
-                    item.layerGroup.addLayer(item.decorator);
-                }
+            if (typeof L.polylineDecorator === 'function') {
+                item.decorator = L.polylineDecorator(item.polyline, {
+                    patterns: [
+                        {
+                            offset: '100%',
+                            repeat: 0,
+                            symbol: L.Symbol.arrowHead({
+                                pixelSize: 13,
+                                polygon: false,
+                                pathOptions: {
+                                    stroke: true,
+                                    color: item.color,
+                                    weight: 3,
+                                    opacity: 0.9
+                                }
+                            })
+                        }
+                    ]
+                });
+                item.layerGroup.addLayer(item.decorator);
             }
         }
     });
