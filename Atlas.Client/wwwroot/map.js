@@ -43,10 +43,6 @@ window.loadMap = (sites, initialMa = 0.80) => {
     initSpeciesRanges(map, sites, hiddenOverlays);
     initMigrationRoutes(map, hiddenOverlays);
     initSiteMarkers(map, sites);
-    L.control.layers(null, window.atlasState.overlays, {
-        collapsed: window.innerWidth < 768,
-        position: 'topright'
-    }).addTo(map);
     window.updateTimeline(initialMa);
 };
 
@@ -139,11 +135,12 @@ function initSiteMarkers(map, sites) {
             className: 'atlas-site-popup',
             maxWidth: 280,
             minWidth: 280,
-            autoPanPadding: false
+            autoPan: false
         });
 
         let closeTimer = null;
         let isPinned = false;
+        const updatePlacement = () => placeSitePopup(map, marker);
 
         marker.on('mouseover', function () {
             if (closeTimer) {
@@ -169,6 +166,9 @@ function initSiteMarkers(map, sites) {
             const popupEl = e.popup.getElement();
             if (!popupEl) return;
 
+            updatePlacement();
+            map.on('moveend', updatePlacement);
+
             popupEl.addEventListener('mouseenter', () => {
                 if (closeTimer) {
                     clearTimeout(closeTimer);
@@ -186,6 +186,7 @@ function initSiteMarkers(map, sites) {
 
         marker.on('popupclose', function () {
             isPinned = false;
+            map.off('moveend', updatePlacement);
         });
 
         const range = parseAgeRangeMa(site.age);
@@ -196,6 +197,33 @@ function initSiteMarkers(map, sites) {
             staysBright: window.atlasData.settledSiteIds.includes(site.id)
         });
     });
+}
+
+// Opens the popup where it fits in the visible part of the map: above the pin, or below it when
+// there is more room there, shifted away from the side edges. The map itself never moves, so the
+// pin stays under the cursor.
+function placeSitePopup(map, marker) {
+    const popupEl = marker.getPopup().getElement();
+    if (!popupEl) return;
+
+    const edgeGap = 4;
+    const pinGap = 23; // Distance from the pin center to the card, tip included.
+    const mapRect = map.getContainer().getBoundingClientRect();
+    const pin = map.latLngToContainerPoint(marker.getLatLng());
+    const pinX = mapRect.left + pin.x;
+    const pinY = mapRect.top + pin.y;
+
+    const spaceAbove = pinY - Math.max(mapRect.top, 0);
+    const spaceBelow = Math.min(mapRect.bottom, window.innerHeight) - pinY;
+    const fitsAbove = popupEl.offsetHeight + pinGap + edgeGap <= spaceAbove;
+    popupEl.classList.toggle('is-below', !fitsAbove && spaceBelow > spaceAbove);
+
+    const halfWidth = popupEl.offsetWidth / 2;
+    const minX = Math.max(mapRect.left, 0) + edgeGap + halfWidth;
+    const maxX = Math.min(mapRect.right, document.documentElement.clientWidth) - edgeGap - halfWidth;
+    const maxShift = halfWidth; // The tip never leaves the card.
+    const shift = Math.min(Math.max(pinX, minX), maxX) - pinX;
+    popupEl.style.setProperty('--popup-shift', `${Math.max(-maxShift, Math.min(maxShift, shift))}px`);
 }
 
 function initMigrationRoutes(map, hiddenOverlays) {

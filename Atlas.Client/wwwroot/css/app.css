@@ -186,6 +186,27 @@ h1, h2, h3, .atlas-serif {
     border: 1px solid var(--atlas-border);
 }
 
+/* Placement is chosen by placeSitePopup in map.js. */
+.atlas-site-popup {
+    margin-left: var(--popup-shift, 0px);
+}
+
+    .atlas-site-popup .leaflet-popup-tip-container {
+        margin-left: calc(-20px - var(--popup-shift, 0px));
+    }
+
+    .atlas-site-popup.is-below {
+        top: 13px;
+        bottom: auto !important;
+        margin-top: 20px;
+        margin-bottom: 0;
+    }
+
+        .atlas-site-popup.is-below .leaflet-popup-tip-container {
+            top: -18px;
+            transform: rotate(180deg);
+        }
+
 .atlas-site-popup .leaflet-popup-close-button {
     top: 9px !important;
     right: 9px !important;
