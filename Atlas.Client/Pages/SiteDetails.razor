@@ -3,7 +3,6 @@
 @using System.Net
 @using System.Text.Json
 @using System.Text.RegularExpressions
-@using Atlas.Domain.Entities
 @inject HttpClient Http
 @inject NavigationManager Navigation
 
@@ -97,7 +96,7 @@ else
                 </div>
             }
 
-            @if (site.Artifacts != null && site.Artifacts.Any())
+            @if (site.Artifacts.Count > 0)
             {
                 <section class="site-finds">
                     <h2>Stone tools and artifacts</h2>
@@ -128,7 +127,7 @@ else
     [Parameter]
     public int Id { get; set; }
 
-    private Site? site;
+    private SiteDetailsDto? site;
     private bool notFound;
     private bool loadFailed;
     private bool imageFailed;
@@ -149,7 +148,7 @@ else
 
         try
         {
-            var loaded = await Http.GetFromJsonAsync<Site>($"api/sites/{id}");
+            var loaded = await Http.GetFromJsonAsync<SiteDetailsDto>($"api/sites/{id}");
             if (id != requestedId) return; // The reader has already moved on to another site.
 
             site = loaded;
@@ -196,14 +195,14 @@ else
         ? "Photo: Wikimedia Commons, see author and license"
         : $"Photo: {new Uri(imageUrl).Host}";
 
-    private static string FormatCoordinates(Site s)
+    private static string FormatCoordinates(SiteDetailsDto s)
     {
         var lat = Math.Abs(s.Latitude).ToString("0.00", CultureInfo.InvariantCulture);
         var lng = Math.Abs(s.Longitude).ToString("0.00", CultureInfo.InvariantCulture);
         return $"{lat}° {(s.Latitude < 0 ? "S" : "N")}, {lng}° {(s.Longitude < 0 ? "W" : "E")}";
     }
 
-    private static string GetGoogleEarthUrl(Site s)
+    private static string GetGoogleEarthUrl(SiteDetailsDto s)
     {
         var lat = s.Latitude.ToString(CultureInfo.InvariantCulture);
         var lng = s.Longitude.ToString(CultureInfo.InvariantCulture);

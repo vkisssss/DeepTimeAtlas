@@ -74,6 +74,12 @@ namespace Atlas.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<double>("AgeEndMa")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("AgeStartMa")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("AlternativeTaxonomy")
                         .HasColumnType("text");
 

@@ -36,7 +36,7 @@ DeepTimeAtlas/
 │   └── data/        # sites, species and artifacts as JSON
 ├── Atlas.Client/    # Blazor client; the map lives in wwwroot/map.js
 ├── Atlas.Domain/    # entities
-├── Atlas.Shared/    # reserved for shared contracts
+├── Atlas.Shared/    # DTOs shared by the API and the client
 └── docker-compose.yml
 ```
 
@@ -94,16 +94,17 @@ The API is read-only. Data changes go through the JSON files.
 
 | Request | Returns |
 |---|---|
-| `GET /api/sites` | All sites |
-| `GET /api/sites/{id}` | One site with its artifacts |
+| `GET /api/sites` | All sites, without notes and artifacts |
+| `GET /api/sites/{id}` | One site with its note and artifacts |
 | `GET /api/species` | Species and their colors |
 | `GET /api/artifacts` | All artifacts |
 
 ## Design decisions
 
-- **Data as code.** Sites live in `sites.json` with stable Ids. The seeder adds new sites, updates existing ones and rejects duplicate Ids or unknown species.
+- **Data as code.** Sites live in `sites.json` with stable Ids. The seeder adds new sites, updates existing ones and rejects duplicate Ids, unknown species and invalid ages.
 - **One interop call for the data.** The client passes all sites to JavaScript once; moving the slider sends only the current age, and the species filter only the selected Ids.
-- **Date ranges, not single dates.** A site appears at the start of its range and begins to fade after its end.
+- **Date ranges as numbers.** Every site has `AgeStartMa` and `AgeEndMa` in millions of years ago, next to a readable text. It appears on the map at the start of its range and begins to fade after its end.
+- **DTOs instead of entities.** The API and the client share the contracts in `Atlas.Shared`, so the client does not depend on the database model, and queries read only the columns they return.
 - **Depth is age.** The oldest layer of the timeline is at the bottom, as in an excavation. The layer patterns are decorative.
 
 ## Scientific notes

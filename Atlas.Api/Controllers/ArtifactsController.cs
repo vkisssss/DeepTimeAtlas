@@ -1,5 +1,6 @@
-﻿using Atlas.Api.Data;
-using Atlas.Domain.Entities;
+using Atlas.Api.Data;
+using Atlas.Api.Mapping;
+using Atlas.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,10 +18,12 @@ namespace Atlas.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Artifact>>> GetArtifacts()
+        public async Task<ActionResult<IEnumerable<ArtifactDto>>> GetArtifacts()
         {
-            return await _context.Artifacts.ToListAsync();
+            return await _context.Artifacts
+                .OrderBy(a => a.Id)
+                .Select(DtoProjections.ToArtifact)
+                .ToListAsync();
         }
     }
 }
-

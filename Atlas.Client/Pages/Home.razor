@@ -1,8 +1,6 @@
 ﻿@page "/"
 @using System.Globalization
 @using System.Text.Json
-@using Atlas.Domain
-@using Atlas.Domain.Entities
 @using Atlas.Client.Components
 @implements IDisposable
 @inject HttpClient Http
@@ -130,8 +128,8 @@
     private static readonly TimeSpan PlaybackStep = TimeSpan.FromMilliseconds(50);
     private CancellationTokenSource? playback;
     private int visibleSites;
-    private List<Site> sites = new();
-    private List<Species> species = new();
+    private List<SiteSummaryDto> sites = new();
+    private List<SpeciesDto> species = new();
     private bool isLoading;
     private bool loadFailed;
 
@@ -169,8 +167,8 @@
         isLoading = true;
         try
         {
-            sites = await Http.GetFromJsonAsync<List<Site>>("api/sites") ?? new();
-            species = await Http.GetFromJsonAsync<List<Species>>("api/species") ?? new();
+            sites = await Http.GetFromJsonAsync<List<SiteSummaryDto>>("api/sites") ?? new();
+            species = await Http.GetFromJsonAsync<List<SpeciesDto>>("api/species") ?? new();
             species.Sort((a, b) => a.Id.CompareTo(b.Id));
             loadFailed = false;
         }
@@ -205,8 +203,9 @@
                 site.Latitude,
                 site.Longitude,
                 site.Age,
+                site.AgeStartMa,
+                site.AgeEndMa,
                 site.ImageUrl,
-                site.Artifacts,
                 Species = siteSpecies?.Name,
                 SpeciesColor = siteSpecies?.ColorHex
             };
@@ -240,7 +239,7 @@
     }
 
     // Brings a search result into view, moving the timeline only when the site is not on the map at the current age.
-    private async Task ShowSiteAsync(Site site)
+    private async Task ShowSiteAsync(SiteSummaryDto site)
     {
         StopPlayback();
 

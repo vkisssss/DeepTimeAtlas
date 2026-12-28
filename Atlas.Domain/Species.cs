@@ -1,6 +1,4 @@
-﻿using System.Drawing;
-
-namespace Atlas.Domain
+﻿namespace Atlas.Domain
 {
     public class Species
     { 
@@ -9,7 +7,5 @@ namespace Atlas.Domain
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string ColorHex { get; set; } = string.Empty;
-
-
     }
 }

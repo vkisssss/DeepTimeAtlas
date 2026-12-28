@@ -1,5 +1,6 @@
-﻿using Atlas.Api.Data;
-using Atlas.Domain.Entities;
+using Atlas.Api.Data;
+using Atlas.Api.Mapping;
+using Atlas.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,27 +17,24 @@ namespace Atlas.Api.Controllers
             _context = context;
         }
 
-        // GET: api/Sites
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Site>>> GetSites()
+        public async Task<ActionResult<IEnumerable<SiteSummaryDto>>> GetSites()
         {
-            return await _context.Site.ToListAsync();
+            return await _context.Site
+                .OrderBy(s => s.Id)
+                .Select(DtoProjections.ToSiteSummary)
+                .ToListAsync();
         }
 
-        // GET: api/Sites/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Site>> GetSite(int id)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<SiteDetailsDto>> GetSite(int id)
         {
             var site = await _context.Site
-                .Include(s => s.Artifacts)
-                .FirstOrDefaultAsync(s => s.Id == id);
+                .Where(s => s.Id == id)
+                .Select(DtoProjections.ToSiteDetails)
+                .FirstOrDefaultAsync();
 
-            if (site == null)
-            {
-                return NotFound();
-            }
-
-            return site;
+            return site is null ? NotFound() : site;
         }
     }
 }

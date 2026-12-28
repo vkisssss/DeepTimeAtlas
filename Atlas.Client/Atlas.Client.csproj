@@ -14,7 +14,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Atlas.Shared\Atlas.Shared.csproj" />
-    <ProjectReference Include="..\Atlas.Domain\Atlas.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

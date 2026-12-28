@@ -1,6 +1,4 @@
 @using System.Globalization
-@using Atlas.Domain
-@using Atlas.Domain.Entities
 @inject IJSRuntime JS
 
 <div class="site-search" role="search">
@@ -50,12 +48,12 @@
 </div>
 
 @code {
-    [Parameter, EditorRequired] public List<Site> Sites { get; set; } = new();
-    [Parameter, EditorRequired] public List<Species> Species { get; set; } = new();
-    [Parameter] public EventCallback<Site> OnSelected { get; set; }
+    [Parameter, EditorRequired] public List<SiteSummaryDto> Sites { get; set; } = new();
+    [Parameter, EditorRequired] public List<SpeciesDto> Species { get; set; } = new();
+    [Parameter] public EventCallback<SiteSummaryDto> OnSelected { get; set; }
 
     private string query = "";
-    private List<Site> results = new();
+    private List<SiteSummaryDto> results = new();
     private int activeIndex;
     private bool isOpen;
 
@@ -63,7 +61,7 @@
 
     private static string OptionId(int index) => $"site-search-option-{index}";
 
-    private string? ColorOf(Site site) => Species.Find(s => s.Id == site.SpeciesId)?.ColorHex;
+    private string? ColorOf(SiteSummaryDto site) => Species.Find(s => s.Id == site.SpeciesId)?.ColorHex;
 
     private void OnInput(ChangeEventArgs e)
     {
@@ -112,7 +110,7 @@
         await JS.InvokeVoidAsync("scrollToSearchOption", OptionId(activeIndex));
     }
 
-    private async Task SelectAsync(Site site)
+    private async Task SelectAsync(SiteSummaryDto site)
     {
         query = "";
         results = new();

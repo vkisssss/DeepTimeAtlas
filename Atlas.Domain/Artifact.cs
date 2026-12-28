@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace Atlas.Domain.Entities
+﻿namespace Atlas.Domain.Entities
 {
     public class Artifact
     {
@@ -14,7 +12,6 @@ namespace Atlas.Domain.Entities
 
         public int SiteId { get; set; }
 
-        [JsonIgnore]
         public Site? Site { get; set; }
     }
 }

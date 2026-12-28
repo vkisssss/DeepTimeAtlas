@@ -10,8 +10,6 @@ namespace Atlas.Api.Services
     {
         public static async Task SeedAsync(AtlasDbContext context, IWebHostEnvironment env)
         {
-            //await context.Database.MigrateAsync();
-
             var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true
@@ -67,6 +65,13 @@ namespace Atlas.Api.Services
                         throw new InvalidOperationException($"sites.json contains duplicate Id {duplicateId.Key}.");
                     }
 
+                    var invalidAge = siteDtos.FirstOrDefault(s => s.AgeEndMa <= 0 || s.AgeStartMa < s.AgeEndMa);
+                    if (invalidAge != null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Site {invalidAge.Id} needs AgeStartMa >= AgeEndMa > 0, in millions of years ago.");
+                    }
+
                     var existingSites = await context.Site.ToListAsync();
                     var existingSiteIds = existingSites.Select(s => s.Id).ToHashSet();
 
@@ -79,8 +84,12 @@ namespace Atlas.Api.Services
 
                         if (dto != null)
                         {
+                            site.Latitude = dto.Latitude;
+                            site.Longitude = dto.Longitude;
                             site.SpeciesId = dto.SpeciesId;
                             site.Age = dto.Age;
+                            site.AgeStartMa = dto.AgeStartMa;
+                            site.AgeEndMa = dto.AgeEndMa;
                             site.ImageUrl = dto.ImageUrl;
                             site.AlternativeTaxonomy = dto.AlternativeTaxonomy;
                         }
@@ -94,6 +103,8 @@ namespace Atlas.Api.Services
                             Name = dto.Name,
                             Location = dto.Location,
                             Age = dto.Age,
+                            AgeStartMa = dto.AgeStartMa,
+                            AgeEndMa = dto.AgeEndMa,
                             Latitude = dto.Latitude,
                             Longitude = dto.Longitude,
                             ImageUrl = dto.ImageUrl,
@@ -173,6 +184,8 @@ namespace Atlas.Api.Services
         public string Name { get; set; } = string.Empty;
         public string Location { get; set; } = string.Empty;
         public string Age { get; set; } = string.Empty;
+        public double AgeStartMa { get; set; }
+        public double AgeEndMa { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
         public int SpeciesId { get; set; }

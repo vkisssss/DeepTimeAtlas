@@ -49,27 +49,6 @@ window.loadMap = (sites, initialMa = 0.80) => {
     window.updateTimeline(initialMa);
 };
 
-// Парсим диапазон возраста в Ma (миллионах лет назад)
-// Например, "About 2-5.5 thousand ya." -> { startMa: 0.0055, endMa: 0.002 }
-function parseAgeRangeMa(ageStr) {
-    if (!ageStr) return { startMa: 0, endMa: 0 };
-    const str = ageStr.toLowerCase();
-    const nums = str.match(/[\d]+(?:[.,]\d+)?/g);
-    if (!nums || nums.length === 0) return { startMa: 0, endMa: 0 };
-
-    const vals = nums.map(n => parseFloat(n.replace(',', '.')));
-    let factor = 1 / 1000000.0;
-    if (str.includes('million') || str.includes('ma')) {
-        factor = 1;
-    } else if (str.includes('thousand') || str.includes('ka')) {
-        factor = 1 / 1000.0;
-    }
-
-    const startMa = Math.max(...vals) * factor;
-    const endMa = Math.min(...vals) * factor;
-    return { startMa, endMa };
-}
-
 let landPromise = null;
 
 // Eurasia crosses the antimeridian, where longitudes jump from 180 to -180. Continue past 180
@@ -262,7 +241,6 @@ function initSiteMarkers(map, sites) {
             map.off('moveend', updatePlacement);
         });
 
-        const range = parseAgeRangeMa(site.age);
         window.atlasState.siteItems.push({
             id: site.id,
             speciesIds: [site.speciesId],
@@ -271,8 +249,8 @@ function initSiteMarkers(map, sites) {
                 isPinned = true;
                 marker.openPopup();
             },
-            appearMa: Math.max(typeof site.appearMa === 'number' ? site.appearMa : range.startMa, window.atlasData.timelineEndMa),
-            endMa: typeof site.endMa === 'number' ? site.endMa : range.endMa,
+            appearMa: Math.max(site.ageStartMa, window.atlasData.timelineEndMa),
+            endMa: site.ageEndMa,
             staysBright: window.atlasData.settledSiteIds.includes(site.id)
         });
     });
