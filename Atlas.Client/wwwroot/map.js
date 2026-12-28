@@ -29,7 +29,10 @@ window.loadMap = (sites, initialMa = 0.80) => {
 
     const map = L.map('map', {
         minZoom: 2,
-        zoomControl: true
+        zoomControl: true,
+        // Nothing is drawn past the poles. Longitude stays free, because the world repeats.
+        maxBounds: [[-85, -100000], [85, 100000]],
+        maxBoundsViscosity: 1
     }).setView(center, zoom);
 
     initBasemap(map);
