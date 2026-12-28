@@ -26,7 +26,7 @@ h1, h2, h3, .atlas-serif {
     display: block;
     width: 18px;
     height: 18px;
-    background-color: #b84a27;
+    background-color: var(--pin-color, #b84a27);
     border: 3px solid #ffffff;
     border-radius: 50%;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -112,6 +112,12 @@ h1, h2, h3, .atlas-serif {
         background-repeat: no-repeat;
     }
 
+/* Collapsed on narrow screens: only the toggle icon, without the empty panel. */
+.leaflet-control-layers:not(.leaflet-control-layers-expanded) {
+    min-width: 0;
+    padding: 0 !important;
+}
+
 .wave-item {
     display: inline-flex;
     align-items: center;
@@ -136,6 +142,15 @@ h1, h2, h3, .atlas-serif {
         border-bottom: 3.5px solid transparent;
         border-left: 5px solid currentColor;
     }
+
+.range-swatch {
+    display: inline-block;
+    width: 22px;
+    height: 12px;
+    border-radius: 3px;
+    background: rgba(100, 107, 115, 0.35);
+    flex-shrink: 0;
+}
 
 .wave-title {
     font-weight: 600;
@@ -279,4 +294,59 @@ h1, h2, h3, .atlas-serif {
 
     .site-card-btn:hover {
         background: var(--atlas-accent);
+    }
+
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.loading-progress {
+    position: relative;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    margin: 20vh auto 1rem auto;
+}
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #e0e0e0;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+        .loading-progress circle:last-child {
+            stroke: #1b6ec2;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+
+.loading-progress-text {
+    position: absolute;
+    text-align: center;
+    font-weight: bold;
+    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+}
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
     }

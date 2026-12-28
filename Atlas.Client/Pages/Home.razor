@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using Atlas.Domain
 @using Atlas.Domain.Entities
 @inject HttpClient Http
 @inject IJSRuntime JS
@@ -28,7 +29,7 @@
             <input type="range"
                    class="timeline-slider w-100"
                    min="0"
-                   max="600"
+                   max="@((Milestones.Length - 1) * 100)"
                    step="1"
                    value="@SliderValue"
                    @oninput="OnSliderInput" />
@@ -40,8 +41,9 @@
                     var isActive = Math.Abs(SliderValue - index * 100) < 35;
                     <div class="text-center timeline-tick @(isActive ? "active-tick" : "")"
                          @onclick="() => JumpToMilestone(index)">
-                        <div class="fw-semibold" style="font-size: 12px;">@Milestones[index].ShortLabel</div>
-                        <div style="font-size: 10px; opacity: 0.7;">@Milestones[index].SubLabel</div>
+                        <div class="d-md-none fw-semibold text-nowrap" style="font-size: 10px;">@Milestones[index].CompactLabel</div>
+                        <div class="d-none d-md-block fw-semibold" style="font-size: 12px;">@Milestones[index].ShortLabel</div>
+                        <div class="d-none d-md-block" style="font-size: 10px; opacity: 0.7;">@Milestones[index].SubLabel</div>
                     </div>
                 }
             </div>
@@ -50,6 +52,16 @@
 
     <div class="rounded-4 overflow-hidden shadow-sm" style="border: 1px solid var(--atlas-border);">
         <div id="map" style="height: 640px; width: 100%;"></div>
+    </div>
+
+    <div class="d-flex flex-wrap column-gap-4 row-gap-2 mt-3 px-1" style="font-size: 13px;">
+        @foreach (var item in species)
+        {
+            <span class="d-inline-flex align-items-center gap-2">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: @item.ColorHex;"></span>
+                @item.Name
+            </span>
+        }
     </div>
 </div>
 
@@ -105,6 +117,13 @@
             color: var(--atlas-ink);
         }
 
+    @@media (max-width: 767.98px) {
+        .timeline-tick {
+            flex: 1 1 auto;
+            padding: 4px 0;
+        }
+    }
+
     .active-tick {
         color: var(--atlas-accent);
         background-color: var(--atlas-accent-soft);
@@ -112,21 +131,24 @@
 </style>
 
 @code {
-    private record TimelineMilestone(double Ma, string ShortLabel, string SubLabel, string EpochTitle);
+    private record TimelineMilestone(double Ma, string CompactLabel, string ShortLabel, string SubLabel, string EpochTitle);
 
     private readonly TimelineMilestone[] Milestones =
     {
-        new(2.00,  "2.0 million", "years ago",     "The Dawn of Homo & Oldowan Tools"),
-        new(1.40,  "1.4 million", "years ago",     "Out of Africa I & Eurasian Dispersal"),
-        new(0.80,  "800,000",     "years ago",     "Lower Pleistocene Dispersal Complete (800 ka)"),
-        new(0.30,  "300,000",     "years ago",     "Middle Pleistocene"),
-        new(0.07,  "70,000",      "years ago",     "Late Pleistocene"),
-        new(0.012, "12,000",      "years ago",     "End of Ice Age"),
-        new(0.006, "4,000 BCE",   "6,000 yrs ago", "Chalcolithic Era")
+        new(2.00,  "2 Ma",   "2.0 million", "years ago",     "The Dawn of Homo & Oldowan Tools"),
+        new(1.40,  "1.4 Ma", "1.4 million", "years ago",     "Out of Africa I & Eurasian Dispersal"),
+        new(0.80,  "800 ka", "800,000",     "years ago",     "Lower Pleistocene Dispersal Complete (800 ka)"),
+        new(0.30,  "300 ka", "300,000",     "years ago",     "Middle Pleistocene"),
+        new(0.07,  "70 ka",  "70,000",      "years ago",     "Late Pleistocene"),
+        new(0.012, "12 ka",  "12,000",      "years ago",     "End of Ice Age"),
+        new(0.006, "6 ka",   "4,000 BCE",   "6,000 yrs ago", "Chalcolithic Era"),
+        new(0.0,   "Now",    "Present",     "today",         "Early Civilizations to Present")
     };
 
-    private int SliderValue = 200;
+    // Static so the position survives navigating to a site page and back.
+    private static int SliderValue = 200;
     private List<Site>? sites;
+    private List<Species> species = new();
 
     private double CurrentMa
     {
@@ -145,7 +167,31 @@
             sites = await Http.GetFromJsonAsync<List<Site>>("api/sites");
             if (sites != null)
             {
-                await JS.InvokeVoidAsync("loadMap", sites, CurrentMa);
+                species = await Http.GetFromJsonAsync<List<Species>>("api/species") ?? new();
+                species.Sort((a, b) => a.Id.CompareTo(b.Id));
+                StateHasChanged();
+
+                var speciesById = species.ToDictionary(s => s.Id);
+                var mapSites = sites.Select(site =>
+                {
+                    var siteSpecies = speciesById.GetValueOrDefault(site.SpeciesId);
+                    return new
+                    {
+                        site.Id,
+                        site.SpeciesId,
+                        site.Name,
+                        site.Location,
+                        site.Latitude,
+                        site.Longitude,
+                        site.Age,
+                        site.ImageUrl,
+                        site.Artifacts,
+                        Species = siteSpecies?.Name,
+                        SpeciesColor = siteSpecies?.ColorHex
+                    };
+                });
+
+                await JS.InvokeVoidAsync("loadMap", mapSites, CurrentMa);
             }
         }
     }
@@ -176,11 +222,17 @@
         if (ma >= 1.0)
             return $"{ma:0.00} million years ago";
 
-        int yearsAgo = (int)Math.Round(ma * 1_000_000 / 1000.0) * 1000;
+        // The Holocene needs finer rounding than the 1,000-year step used for older dates.
+        int step = ma <= 0.010 ? 100 : 1000;
+        int yearsAgo = (int)Math.Round(ma * 1_000_000 / step) * step;
+        if (yearsAgo == 0)
+            return "Present day";
+
         if (yearsAgo <= 10_000)
         {
-            int bce = Math.Max(4000, yearsAgo - 2000);
-            return $"{bce:N0} BCE ({yearsAgo:N0} years ago)";
+            int calendarYear = 2000 - yearsAgo;
+            string era = calendarYear > 0 ? $"{calendarYear} CE" : $"{Math.Max(1, -calendarYear):N0} BCE";
+            return $"{era} ({yearsAgo:N0} years ago)";
         }
 
         return $"{yearsAgo:N0} years ago";
