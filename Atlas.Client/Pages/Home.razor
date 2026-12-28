@@ -3,6 +3,8 @@
 @using System.Text.Json
 @using Atlas.Domain
 @using Atlas.Domain.Entities
+@using Atlas.Client.Components
+@implements IDisposable
 @inject HttpClient Http
 @inject IJSRuntime JS
 
@@ -10,10 +12,21 @@
 
 <div class="atlas-screen">
     <section class="atlas-rail" aria-label="Timeline">
-        <h1 class="age-readout">
-            <span class="age-value">@AgeValue</span>
-            <span class="age-unit">@AgeUnit</span>
-        </h1>
+        <div class="rail-head">
+            <h1 class="age-readout">
+                <span class="age-value">@AgeValue</span>
+                <span class="age-unit">@AgeUnit</span>
+            </h1>
+            <button type="button"
+                    class="play-button"
+                    title="@PlayLabel"
+                    aria-label="@PlayLabel"
+                    @onclick="TogglePlaybackAsync">
+                <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                    <path d="@(IsPlaying ? "M4 3h4v14H4zM12 3h4v14h-4z" : "M4 2l14 8-14 8z")" fill="currentColor" />
+                </svg>
+            </button>
+        </div>
 
         <div class="strata" style="--pos: @ToCss(SliderValue / (double)SliderMax)">
             <div class="strata-column" aria-hidden="true">
@@ -64,16 +77,30 @@
             </div>
         }
 
+        @if (sites.Count > 0)
+        {
+            <SiteSearch Sites="sites" Species="species" OnSelected="ShowSiteAsync" />
+        }
+
         <div id="map"></div>
 
         @if (species.Count > 0)
         {
-            <ul class="species-key" aria-label="Species colors">
+            <div class="species-key @(SelectedSpecies.Count > 0 ? "is-filtered" : "")" role="group" aria-label="Filter by species">
                 @foreach (var item in species)
                 {
-                    <li><span class="species-swatch" style="background: @item.ColorHex"></span>@item.Name.Replace("Homo ", "H. ")</li>
+                    <button type="button"
+                            class="species-toggle"
+                            aria-pressed="@(SelectedSpecies.Contains(item.Id) ? "true" : "false")"
+                            @onclick="() => ToggleSpeciesAsync(item.Id)">
+                        <span class="species-swatch" style="--swatch: @item.ColorHex"></span>@item.Name.Replace("Homo ", "H. ")
+                    </button>
                 }
-            </ul>
+                <span class="species-key-status">
+                    <button type="button" class="species-reset" @onclick="ClearSpeciesAsync">Show all species</button>
+                    @VisibleSitesText
+                </span>
+            </div>
         }
     </section>
 </div>
@@ -98,20 +125,36 @@
     private int NearestMilestone => Math.Clamp((int)Math.Round(SliderValue / 100.0), 0, Milestones.Length - 1);
     // Static so the position survives navigating to a site page and back.
     private static int SliderValue = 200;
+    // Empty means every species is shown. Static for the same reason; map.js keeps its own copy.
+    private static readonly HashSet<int> SelectedSpecies = new();
+    private static readonly TimeSpan PlaybackStep = TimeSpan.FromMilliseconds(50);
+    private CancellationTokenSource? playback;
+    private int visibleSites;
     private List<Site> sites = new();
     private List<Species> species = new();
     private bool isLoading;
     private bool loadFailed;
 
-    private double CurrentMa
+    private record SiteLifetime(double AppearMa, double RemoveMa);
+
+    private double CurrentMa => MaAt(SliderValue);
+
+    private double MaAt(int sliderValue)
     {
-        get
-        {
-            int idx = Math.Clamp(SliderValue / 100, 0, Milestones.Length - 2);
-            double fraction = (SliderValue - idx * 100) / 100.0;
-            return Milestones[idx].Ma + (Milestones[idx + 1].Ma - Milestones[idx].Ma) * fraction;
-        }
+        int idx = Math.Clamp(sliderValue / 100, 0, Milestones.Length - 2);
+        double fraction = (sliderValue - idx * 100) / 100.0;
+        return Milestones[idx].Ma + (Milestones[idx + 1].Ma - Milestones[idx].Ma) * fraction;
     }
+
+    private bool IsPlaying => playback is not null;
+    private string PlayLabel => IsPlaying ? "Pause timeline" : "Play timeline";
+
+    private string VisibleSitesText => visibleSites switch
+    {
+        0 => "No sites at this age",
+        1 => "1 site at this age",
+        _ => $"{visibleSites} sites at this age"
+    };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -138,6 +181,9 @@
             sites = new();
             species = new();
             loadFailed = true;
+            // The legend is gone too, so a filter could not be cleared.
+            SelectedSpecies.Clear();
+            await ApplySpeciesFilterAsync();
         }
         finally
         {
@@ -168,21 +214,114 @@
 
         // Without sites the map still shows the migration routes.
         await JS.InvokeVoidAsync("loadMap", mapSites, CurrentMa);
+        await UpdateMapAsync();
+        StateHasChanged();
     }
+
+    private async Task UpdateMapAsync() =>
+        visibleSites = await JS.InvokeAsync<int>("updateTimeline", CurrentMa);
+
+    private async Task ApplySpeciesFilterAsync() =>
+        visibleSites = await JS.InvokeAsync<int>("setSpeciesFilter", SelectedSpecies);
+
+    private async Task ToggleSpeciesAsync(int speciesId)
+    {
+        if (!SelectedSpecies.Remove(speciesId))
+        {
+            SelectedSpecies.Add(speciesId);
+        }
+        await ApplySpeciesFilterAsync();
+    }
+
+    private async Task ClearSpeciesAsync()
+    {
+        SelectedSpecies.Clear();
+        await ApplySpeciesFilterAsync();
+    }
+
+    // Brings a search result into view, moving the timeline only when the site is not on the map at the current age.
+    private async Task ShowSiteAsync(Site site)
+    {
+        StopPlayback();
+
+        if (SelectedSpecies.Count > 0 && SelectedSpecies.Add(site.SpeciesId))
+        {
+            await ApplySpeciesFilterAsync();
+        }
+
+        var lifetime = await JS.InvokeAsync<SiteLifetime?>("getSiteLifetime", site.Id);
+        if (lifetime is null) return;
+
+        if (CurrentMa > lifetime.AppearMa || CurrentMa <= lifetime.RemoveMa)
+        {
+            int value = 0;
+            while (value < SliderMax && MaAt(value) > lifetime.AppearMa) value++;
+            SliderValue = value;
+            await UpdateMapAsync();
+        }
+
+        await JS.InvokeVoidAsync("focusSite", site.Id);
+    }
+
+    private async Task TogglePlaybackAsync()
+    {
+        if (IsPlaying)
+        {
+            StopPlayback();
+            return;
+        }
+
+        if (SliderValue >= SliderMax)
+        {
+            SliderValue = 0;
+        }
+
+        using var current = new CancellationTokenSource();
+        using var timer = new PeriodicTimer(PlaybackStep);
+        playback = current;
+        try
+        {
+            while (SliderValue < SliderMax && await timer.WaitForNextTickAsync(current.Token))
+            {
+                SliderValue++;
+                await UpdateMapAsync();
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Paused, or the timeline was moved by hand.
+        }
+        finally
+        {
+            if (playback == current) playback = null;
+        }
+    }
+
+    private void StopPlayback()
+    {
+        var current = playback;
+        playback = null;
+        current?.Cancel();
+    }
+
+    public void Dispose() => StopPlayback();
 
     private async Task OnSliderInput(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out int val))
         {
+            StopPlayback();
             SliderValue = val;
-            await JS.InvokeVoidAsync("updateTimeline", CurrentMa);
+            await UpdateMapAsync();
         }
     }
 
     private async Task JumpToMilestone(int index)
     {
+        StopPlayback();
         SliderValue = index * 100;
-        await JS.InvokeVoidAsync("updateTimeline", CurrentMa);
+        await UpdateMapAsync();
     }
 
     private int YearsAgo

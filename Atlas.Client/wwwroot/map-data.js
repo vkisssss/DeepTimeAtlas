@@ -8,10 +8,12 @@
     const NEANDERTHAL = '#1F6FB5';
     const SAPIENS = '#7B3FA0';
 
+    // speciesIds drives the species filter; a route can override the ids of its wave.
     // Every route runs through dated sites. Paths between them follow plausible corridors, not proven tracks.
     const waves = [
         {
             title: 'Out of Africa I',
+            speciesIds: [1],
             age: '1.9–1.6 Ma',
             color: ERECTUS,
             dashArray: null,
@@ -19,6 +21,7 @@
                 {
                     name: 'East Africa to the Caucasus',
                     species: 'Homo erectus / ergaster',
+                    speciesIds: [1, 3],
                     age: '~1.9 – 1.8 Ma',
                     startMa: 1.90,
                     endMa: 1.80,
@@ -56,6 +59,7 @@
         },
         {
             title: 'First Europeans',
+            speciesIds: [2],
             age: '1.5–0.9 Ma',
             color: HEIDELBERGENSIS,
             dashArray: '6, 6',
@@ -97,6 +101,7 @@
         },
         {
             title: 'Middle Pleistocene spread',
+            speciesIds: [2],
             age: '0.8–0.5 Ma',
             color: HEIDELBERGENSIS,
             dashArray: null,
@@ -117,6 +122,7 @@
         },
         {
             title: 'Neanderthals eastward',
+            speciesIds: [5],
             age: '80–59 ka',
             color: NEANDERTHAL,
             dashArray: '6, 6',
@@ -147,6 +153,7 @@
         },
         {
             title: 'Out of Africa II',
+            speciesIds: [6],
             age: '130–32 ka',
             color: SAPIENS,
             dashArray: null,
@@ -224,6 +231,7 @@
         },
         {
             title: 'Peopling of the Americas',
+            speciesIds: [6],
             age: '25–13 ka',
             color: SAPIENS,
             dashArray: '6, 6',

@@ -131,11 +131,36 @@ h1:focus {
     font-family: inherit;
 }
 
-.age-readout {
-    margin: 0;
+.rail-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
     padding: 20px 20px 18px;
     border-bottom: var(--rule);
 }
+
+.age-readout {
+    margin: 0;
+}
+
+.play-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: var(--ink);
+    color: var(--quaternary);
+    border: var(--rule);
+    border-radius: 0;
+}
+
+    .play-button:hover {
+        background: var(--quaternary);
+        color: var(--ink);
+    }
 
 .age-value {
     display: block;
@@ -335,26 +360,79 @@ h1:focus {
 .species-key {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    margin: 0;
-    padding: 11px 16px;
-    list-style: none;
+    align-items: center;
+    gap: 2px 4px;
+    padding: 6px 8px;
     background: var(--paper);
     border-top: var(--rule);
     font-size: 13px;
-    font-style: italic;
 }
 
-    .species-key li {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        white-space: nowrap;
+.species-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: none;
+    color: var(--ink);
+    border: 0;
+    font-style: italic;
+    white-space: nowrap;
+}
+
+    .species-toggle:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
     }
 
+    .species-toggle[aria-pressed="true"] {
+        background: var(--quaternary);
+        box-shadow: inset 0 0 0 1.5px var(--ink);
+    }
+
+/* Hidden species keep a hollow swatch. */
+.species-key.is-filtered .species-toggle[aria-pressed="false"] {
+    color: var(--ink-soft);
+}
+
+    .species-key.is-filtered .species-toggle[aria-pressed="false"] .species-swatch {
+        background: none;
+        border-color: var(--swatch);
+    }
+
+.species-key-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+    padding: 0 8px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Always takes up its space, so the map never changes height. */
+.species-reset {
+    visibility: hidden;
+    padding: 5px 0;
+    background: none;
+    color: var(--ink);
+    border: 0;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.is-filtered .species-reset {
+    visibility: visible;
+}
+
 .species-swatch {
+    flex: none;
     width: 13px;
     height: 13px;
+    background: var(--swatch);
     border: 1.5px solid var(--ink);
     border-radius: 50%;
 }
@@ -379,6 +457,78 @@ h1:focus {
         .atlas-alert .atlas-button:hover:not(:disabled) {
             background: var(--paper);
         }
+
+/* ---------- Site search ---------- */
+.site-search {
+    position: relative;
+    border-bottom: var(--rule);
+}
+
+.site-search-input {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 0;
+    font-size: 16px;
+}
+
+    .site-search-input::placeholder {
+        color: var(--ink-soft);
+        opacity: 1;
+    }
+
+    .site-search-input:focus-visible {
+        outline-offset: -3px;
+    }
+
+/* Above the Leaflet controls, which use z-index 1000. */
+.site-search-results {
+    position: absolute;
+    z-index: 1001;
+    top: 100%;
+    left: 0;
+    width: min(520px, 100%);
+    max-height: min(380px, 50dvh);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    background: var(--paper);
+    border: var(--rule);
+    border-left: 0;
+}
+
+.site-search-empty {
+    padding: 10px 16px;
+}
+
+.site-search-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 10px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+    .site-search-option:hover,
+    .site-search-option.is-active {
+        background: var(--quaternary);
+    }
+
+.site-search-name {
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.site-search-meta {
+    grid-column: 2;
+    color: var(--ink-soft);
+    font-size: 13px;
+}
 
 /* ---------- Map ---------- */
 .leaflet-tile-pane {
@@ -786,12 +936,15 @@ h1:focus {
         border-bottom: var(--rule);
     }
 
+    .rail-head {
+        padding: 16px 20px 14px;
+        border-bottom: 0;
+    }
+
     .age-readout {
         display: flex;
         align-items: flex-end;
         gap: 12px;
-        padding: 16px 20px 14px;
-        border-bottom: 0;
     }
 
     .age-value {
@@ -898,10 +1051,6 @@ h1:focus {
         flex: none;
         height: 62dvh;
         min-height: 360px;
-    }
-
-    .species-key {
-        gap: 4px 18px;
     }
 
     .site-title {

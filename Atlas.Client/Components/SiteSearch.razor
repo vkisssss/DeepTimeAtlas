@@ -1,0 +1,128 @@
+@using System.Globalization
+@using Atlas.Domain
+@using Atlas.Domain.Entities
+@inject IJSRuntime JS
+
+<div class="site-search" role="search">
+    <input type="search"
+           class="site-search-input"
+           placeholder="Search sites by name or country"
+           aria-label="Search sites by name or country"
+           role="combobox"
+           aria-autocomplete="list"
+           aria-controls="site-search-results"
+           aria-expanded="@(IsListOpen ? "true" : "false")"
+           aria-activedescendant="@(IsListOpen && results.Count > 0 ? OptionId(activeIndex) : null)"
+           autocomplete="off"
+           spellcheck="false"
+           value="@query"
+           @oninput="OnInput"
+           @onkeydown="OnKeyDown"
+           @onfocus="() => isOpen = true"
+           @onblur="() => isOpen = false" />
+
+    @* Keeping the focus in the input on mousedown stops the blur from closing the list before the click. *@
+    @if (IsListOpen && results.Count > 0)
+    {
+        <ul class="site-search-results" id="site-search-results" role="listbox" aria-label="Sites"
+            @onmousedown:preventDefault>
+            @for (int i = 0; i < results.Count; i++)
+            {
+                var index = i;
+                var site = results[index];
+                <li id="@OptionId(index)"
+                    @key="site.Id"
+                    class="site-search-option @(index == activeIndex ? "is-active" : "")"
+                    role="option"
+                    aria-selected="@(index == activeIndex ? "true" : "false")"
+                    @onclick="() => SelectAsync(site)">
+                    <span class="species-swatch" style="--swatch: @ColorOf(site)"></span>
+                    <span class="site-search-name">@site.Name</span>
+                    <span class="site-search-meta">@site.Location, @site.Age.TrimEnd('.')</span>
+                </li>
+            }
+        </ul>
+    }
+    else if (IsListOpen)
+    {
+        <p class="site-search-results site-search-empty" role="status">No sites match “@query.Trim()”.</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<Site> Sites { get; set; } = new();
+    [Parameter, EditorRequired] public List<Species> Species { get; set; } = new();
+    [Parameter] public EventCallback<Site> OnSelected { get; set; }
+
+    private string query = "";
+    private List<Site> results = new();
+    private int activeIndex;
+    private bool isOpen;
+
+    private bool IsListOpen => isOpen && !string.IsNullOrWhiteSpace(query);
+
+    private static string OptionId(int index) => $"site-search-option-{index}";
+
+    private string? ColorOf(Site site) => Species.Find(s => s.Id == site.SpeciesId)?.ColorHex;
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        query = e.Value?.ToString() ?? "";
+        isOpen = true;
+        activeIndex = 0;
+
+        // Every word has to match, so "atapuerca spain" works. Matches at the start of a name come first.
+        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        results = words.Length == 0
+            ? new()
+            : Sites
+                .Where(site => words.All(word => Matches(site.Name, word) || Matches(site.Location, word)))
+                .OrderBy(site => IndexOf(site.Name, words[0]) switch { 0 => 0, > 0 => 1, _ => 2 })
+                .ThenBy(site => site.Name, StringComparer.InvariantCultureIgnoreCase)
+                .ToList();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            isOpen = false;
+            return;
+        }
+
+        if (!IsListOpen || results.Count == 0) return;
+
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                await MoveActiveAsync(1);
+                break;
+            case "ArrowUp":
+                await MoveActiveAsync(-1);
+                break;
+            case "Enter":
+                await SelectAsync(results[activeIndex]);
+                break;
+        }
+    }
+
+    private async Task MoveActiveAsync(int step)
+    {
+        activeIndex = (activeIndex + step + results.Count) % results.Count;
+        await JS.InvokeVoidAsync("scrollToSearchOption", OptionId(activeIndex));
+    }
+
+    private async Task SelectAsync(Site site)
+    {
+        query = "";
+        results = new();
+        isOpen = false;
+        await OnSelected.InvokeAsync(site);
+    }
+
+    private static bool Matches(string text, string word) => IndexOf(text, word) >= 0;
+
+    // Ignores accents, so "chatelperron" finds "Châtelperron".
+    private static int IndexOf(string text, string word) => CultureInfo.InvariantCulture.CompareInfo
+        .IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
+}

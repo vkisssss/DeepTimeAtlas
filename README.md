@@ -12,6 +12,9 @@ Drag the timeline down through the layers and the map goes back in time: archaeo
 - **8 species and lineages**, from *Homo erectus* to *Homo sapiens*, each with its own color
 - **6 migration waves** drawn step by step through dated sites
 - **A timeline shaped like a stratigraphic section**, non-linear, because most sites are younger than 100,000 years
+- **A Play button** that runs through all 2 million years in about 35 seconds
+- **A species filter**: click species in the legend to show only their sites, ranges and routes
+- **Site search** by name or country; picking a result moves the map and, if needed, the timeline to that site
 - **A map without modern borders** at continental zoom; OpenStreetMap appears when you zoom in on a site
 - **A page for every site**, with photographs and stone tools where available
 - Works on phones, with the keyboard, and explains itself when the API is down
@@ -99,7 +102,7 @@ The API is read-only. Data changes go through the JSON files.
 ## Design decisions
 
 - **Data as code.** Sites live in `sites.json` with stable Ids. The seeder adds new sites, updates existing ones and rejects duplicate Ids or unknown species.
-- **One interop call for the data.** The client passes all sites to JavaScript once; moving the slider sends only the current age.
+- **One interop call for the data.** The client passes all sites to JavaScript once; moving the slider sends only the current age, and the species filter only the selected Ids.
 - **Date ranges, not single dates.** A site appears at the start of its range and begins to fade after its end.
 - **Depth is age.** The oldest layer of the timeline is at the bottom, as in an excavation. The layer patterns are decorative.
 
@@ -117,7 +120,6 @@ Photographs are linked from their original hosts and belong to their authors. Th
 
 - Public deployment
 - Automated tests and CI
-- Filtering by species and search
 - A source list for every site
 - Openly licensed photographs for all sites
 

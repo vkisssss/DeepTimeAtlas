@@ -3,7 +3,9 @@
     routeItems: [],
     siteItems: [],
     rangeItems: [],
-    overlays: {}
+    overlays: {},
+    currentMa: 0.80,
+    speciesFilter: new Set() // Empty means every species is shown.
 };
 
 window.loadMap = (sites, initialMa = 0.80) => {
@@ -259,7 +261,13 @@ function initSiteMarkers(map, sites) {
 
         const range = parseAgeRangeMa(site.age);
         window.atlasState.siteItems.push({
+            id: site.id,
+            speciesIds: [site.speciesId],
             marker,
+            pin: () => {
+                isPinned = true;
+                marker.openPopup();
+            },
             appearMa: Math.max(typeof site.appearMa === 'number' ? site.appearMa : range.startMa, window.atlasData.timelineEndMa),
             endMa: typeof site.endMa === 'number' ? site.endMa : range.endMa,
             staysBright: window.atlasData.settledSiteIds.includes(site.id)
@@ -318,6 +326,7 @@ function initMigrationRoutes(map, hiddenOverlays) {
 
             window.atlasState.routeItems.push({
                 layerGroup,
+                speciesIds: route.speciesIds || wave.speciesIds,
                 polyline,
                 decorator: null,
                 drawnState: null,
@@ -364,7 +373,7 @@ function initSpeciesRanges(map, sites, hiddenOverlays) {
         });
         polygon.bindTooltip(`${species.species} — approximate range`, { sticky: true, className: 'atlas-tooltip' });
 
-        window.atlasState.rangeItems.push({ layerGroup, polygon, phases: range.phases, currentPhase: null });
+        window.atlasState.rangeItems.push({ layerGroup, speciesIds: [range.speciesId], polygon, phases: range.phases, currentPhase: null });
     });
 
     const label = '<span class="wave-item"><span class="range-swatch"></span><span><span class="wave-title">Species ranges</span><span class="wave-age">approximate</span></span></span>';
@@ -387,15 +396,58 @@ function getSiteRemovalMa(endMa) {
     return endMa * 0.6 - 0.002;
 }
 
-window.updateTimeline = (currentMa) => {
+// The first settled sites stay at full brightness until the end of the timeline.
+function getItemRemovalMa(item) {
+    return item.staysBright ? -Infinity : getSiteRemovalMa(item.endMa);
+}
+
+function matchesSpeciesFilter(item) {
+    const filter = window.atlasState.speciesFilter;
+    return filter.size === 0 || item.speciesIds.some(id => filter.has(id));
+}
+
+// Returns the number of sites on the map, like updateTimeline.
+window.setSpeciesFilter = (speciesIds) => {
+    window.atlasState.speciesFilter = new Set(speciesIds);
+    return window.updateTimeline(window.atlasState.currentMa);
+};
+
+// The site is on the map while removeMa < currentMa <= appearMa.
+window.getSiteLifetime = (siteId) => {
+    const item = window.atlasState.siteItems.find(i => i.id === siteId);
+    // JSON has no -Infinity, and the timeline never reaches 0.
+    return item ? { appearMa: item.appearMa, removeMa: Math.max(getItemRemovalMa(item), 0) } : null;
+};
+
+window.focusSite = (siteId) => {
     const map = window.atlasState.map;
-    if (!map) return;
+    const item = window.atlasState.siteItems.find(i => i.id === siteId);
+    if (!map || !item || !map.hasLayer(item.marker)) return;
+
+    // Closes the on-screen keyboard, which would cover the map on a phone.
+    document.activeElement?.blur();
+    // The pin goes below the center, so the card fits above it.
+    const zoom = Math.max(map.getZoom(), 5);
+    const center = map.project(item.marker.getLatLng(), zoom).subtract([0, map.getSize().y / 4]);
+    map.setView(map.unproject(center, zoom), zoom);
+    item.pin();
+};
+
+window.scrollToSearchOption = (optionId) => {
+    document.getElementById(optionId)?.scrollIntoView({ block: 'nearest' });
+};
+
+window.updateTimeline = (currentMa) => {
+    window.atlasState.currentMa = currentMa;
+    const map = window.atlasState.map;
+    if (!map) return 0;
+
+    let visibleSites = 0;
 
     // 1. Markers: appear at appearMa, fade once their period ends, then leave the map.
     window.atlasState.siteItems.forEach(item => {
-        // The first settled sites stay at full brightness until the end of the timeline.
-        const removeMa = item.staysBright ? -Infinity : getSiteRemovalMa(item.endMa);
-        const shouldShow = currentMa <= item.appearMa && currentMa > removeMa;
+        const removeMa = getItemRemovalMa(item);
+        const shouldShow = matchesSpeciesFilter(item) && currentMa <= item.appearMa && currentMa > removeMa;
         const onMap = map.hasLayer(item.marker);
 
         if (shouldShow && !onMap) {
@@ -405,6 +457,7 @@ window.updateTimeline = (currentMa) => {
         }
 
         if (shouldShow) {
+            visibleSites++;
             let opacity = 1.0;
             if (!item.staysBright && currentMa < item.endMa) {
                 const fade = (item.endMa - currentMa) / (item.endMa - removeMa);
@@ -425,7 +478,7 @@ window.updateTimeline = (currentMa) => {
 
         const removeMa = getSiteRemovalMa(item.endMa);
         let opacity = 0.9;
-        if (currentMa <= removeMa) {
+        if (currentMa <= removeMa || !matchesSpeciesFilter(item)) {
             progress = 0;
         } else if (currentMa < item.endMa) {
             opacity = 0.9 - 0.65 * (item.endMa - currentMa) / (item.endMa - removeMa);
@@ -483,7 +536,8 @@ window.updateTimeline = (currentMa) => {
 
     // 3. Ranges: swap the outline when the species enters another phase.
     window.atlasState.rangeItems.forEach(item => {
-        const phase = item.phases.find(p => currentMa <= p.startMa && currentMa > p.endMa) || null;
+        const phase = (matchesSpeciesFilter(item)
+            && item.phases.find(p => currentMa <= p.startMa && currentMa > p.endMa)) || null;
         if (phase === item.currentPhase) return;
         item.currentPhase = phase;
 
@@ -494,6 +548,8 @@ window.updateTimeline = (currentMa) => {
             item.layerGroup.removeLayer(item.polygon);
         }
     });
+
+    return visibleSites;
 };
 
 function getInterpolatedCoords(coords, progress) {

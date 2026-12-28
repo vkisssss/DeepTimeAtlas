@@ -26,7 +26,9 @@ Interactive web atlas of human evolution, prehistoric migrations, and early civi
 ### JSInterop Entry Points
 - `window.loadMap(sites, initialMa = 0.80)` — initializes Leaflet map (`setView([28.0, 45.0], 3)`, label-free Natural Earth land, OpenStreetMap tiles from zoom 6 or when the land data fails to load), builds migration routes and site markers, then runs `updateTimeline(initialMa)`.
 - `window.updateTimeline(currentMa)` — updates visibility/opacity of markers and interpolated length/arrowheads of migration routes.
-- `window.atlasState = { map, routeItems, siteItems, rangeItems, overlays }` — global runtime state.
+- `updateTimeline` and `window.setSpeciesFilter(speciesIds)` return the number of sites on the map. An empty filter shows every species.
+- `window.getSiteLifetime(siteId)` / `window.focusSite(siteId)` — used by the site search (`Components/SiteSearch.razor`): when a site is on the map, and centering on it with a pinned popup.
+- `window.atlasState = { map, routeItems, siteItems, rangeItems, overlays, currentMa, speciesFilter }` — global runtime state.
 
 ### Timeline & Visual Semantics
 - **Time unit:** `Ma` (millions of years ago). Larger number = older. The slider runs from `2.00 Ma` to `0.004 Ma` (4,000 years ago).
@@ -41,6 +43,7 @@ Interactive web atlas of human evolution, prehistoric migrations, and early civi
   - Routes are drawn at `opacity: 0.9`, `weight: 3` while growing, then fade and leave the map at `getSiteRemovalMa(endMa)`, like the markers.
   - Wave and route data live in `wwwroot/map-data.js` (`window.atlasData.waves`), loaded before `map.js`. Routes run through dated sites; color matches the species color in `species.json`.
   - Current waves: `Out of Africa I`, `First Europeans`, `Middle Pleistocene spread`, `Neanderthals eastward`, `Out of Africa II`, `Peopling of the Americas`.
+  - `speciesIds` on a wave (or on a route, which overrides it) drives the species filter. New waves need it.
   - Do not anchor the Americas route to Monte Verde: its ~14.5 ka age was disputed in 2026.
 - **Species ranges (`rangeItems`):**
   - `window.atlasData.ranges` lists phases (`startMa`, `endMa`, `areas`) per `speciesId`. They are coarse, approximate outlines drawn in the `ranges` pane under the routes.
