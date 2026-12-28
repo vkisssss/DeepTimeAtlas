@@ -1,6 +1,6 @@
 @Atlas.Api_HostAddress = http://localhost:5229
 
-GET {{Atlas.Api_HostAddress}}/weatherforecast/
+GET {{Atlas.Api_HostAddress}}/api/sites/1
 Accept: application/json
 
 ###

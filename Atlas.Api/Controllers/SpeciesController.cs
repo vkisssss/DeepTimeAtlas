@@ -1,4 +1,4 @@
-using Atlas.Api.Data;
+﻿using Atlas.Api.Data;
 using Atlas.Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -21,16 +21,6 @@ namespace Atlas.Api.Controllers
         public async Task<ActionResult<IEnumerable<Species>>> GetSpecies()
         {
             return await _context.Species.ToListAsync();
-        }
-
-       
-        [HttpPost]
-        public async Task<ActionResult<Species>> CreateSpecies(Species species)
-        {
-            _context.Species.Add(species);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetSpecies), new { id = species.Id }, species);
         }
     }
 }

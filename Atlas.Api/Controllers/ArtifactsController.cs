@@ -21,15 +21,6 @@ namespace Atlas.Api.Controllers
         {
             return await _context.Artifacts.ToListAsync();
         }
-
-        [HttpPost]
-        public async Task<ActionResult<Artifact>> CreateArtifact(Artifact artifact)
-        {
-            _context.Artifacts.Add(artifact);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetArtifacts), new { id = artifact.Id }, artifact);
-        }
     }
 }
 

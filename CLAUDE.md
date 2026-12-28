@@ -94,7 +94,7 @@ Do not rename or strip these classes or fallback chains when editing `map.js` or
   - `dotnet ef migrations add <Name>` (run against the API/infrastructure project containing `DbContext`)
   - `dotnet ef database update`
 - **Syncing across machines:** after `git pull`, run `dotnet ef database update` against the local PostgreSQL Docker instance before starting the app.
-- **Secrets:** never commit connection strings, passwords, or API keys.
+- **Secrets:** never commit connection strings, passwords, or API keys. The database password lives in `.env` (Docker, git-ignored) and in the user secrets of `Atlas.Api` (`ConnectionStrings:DefaultConnection`).
 - **Build & run:** `dotnet build` / `dotnet run` (check which project is startup).
 
 ## Definition of Done for Changes
