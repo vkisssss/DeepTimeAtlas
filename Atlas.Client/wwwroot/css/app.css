@@ -867,6 +867,19 @@ h1:focus {
     line-height: 1.62;
 }
 
+    .site-note a {
+        color: inherit;
+        font-weight: 600;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+        white-space: nowrap;
+    }
+
+        .site-note a:hover {
+            background: var(--quaternary);
+            color: var(--ink);
+        }
+
 .site-finds {
     padding: 44px 0 72px;
     border-top: var(--rule);

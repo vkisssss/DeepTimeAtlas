@@ -2,6 +2,7 @@
 @using System.Globalization
 @using System.Net
 @using System.Text.Json
+@using System.Text.RegularExpressions
 @using Atlas.Domain.Entities
 @inject HttpClient Http
 @inject NavigationManager Navigation
@@ -78,7 +79,19 @@ else
                     {
                         <section>
                             <h2>Taxonomy and context</h2>
-                            <p class="site-note">@site.AlternativeTaxonomy</p>
+                            <p class="site-note">
+                                @foreach (var part in SplitSiteReferences(site.AlternativeTaxonomy))
+                                {
+                                    if (part.SiteId is int siteId)
+                                    {
+                                        <a href="/site/@siteId">@part.Text</a>
+                                    }
+                                    else
+                                    {
+                                        @part.Text
+                                    }
+                                }
+                            </p>
                         </section>
                     }
                 </div>
@@ -120,27 +133,37 @@ else
     private bool loadFailed;
     private bool imageFailed;
 
-    protected override Task OnInitializedAsync() => LoadSiteAsync();
+    private int? requestedId;
+
+    // Links between sites keep this component alive and only change the Id.
+    protected override Task OnParametersSetAsync() => requestedId == Id ? Task.CompletedTask : LoadSiteAsync();
 
     private async Task LoadSiteAsync()
     {
+        var id = Id;
+        requestedId = id;
+        site = null;
         notFound = false;
         loadFailed = false;
+        imageFailed = false;
 
         try
         {
-            site = await Http.GetFromJsonAsync<Site>($"api/sites/{Id}");
+            var loaded = await Http.GetFromJsonAsync<Site>($"api/sites/{id}");
+            if (id != requestedId) return; // The reader has already moved on to another site.
+
+            site = loaded;
             notFound = site == null;
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {
-            notFound = true;
+            if (id == requestedId) notFound = true;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
             // Console.Error would also trigger the global Blazor error bar.
-            Console.WriteLine($"Failed to load site {Id}: {ex.Message}");
-            loadFailed = true;
+            Console.WriteLine($"Failed to load site {id}: {ex.Message}");
+            if (id == requestedId) loadFailed = true;
         }
     }
 
@@ -148,6 +171,11 @@ else
     {
         Navigation.NavigateTo("/");
     }
+
+    // Notes cite other sites as "Id: 120". The capturing group keeps those citations in the result.
+    private static IEnumerable<(string Text, int? SiteId)> SplitSiteReferences(string note) =>
+        Regex.Split(note, @"(\bId: \d+)")
+            .Select((text, i) => (text, i % 2 == 1 ? int.Parse(text["Id: ".Length..]) : (int?)null));
 
     // Commons licenses require attribution: the file page names the author and the license.
     private static string? GetCommonsFilePage(string imageUrl)
