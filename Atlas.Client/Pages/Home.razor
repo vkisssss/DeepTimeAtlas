@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using System.Globalization
 @using System.Text.Json
 @using Atlas.Domain
 @using Atlas.Domain.Entities
@@ -7,162 +8,94 @@
 
 <PageTitle>Human Evolution Atlas — Interactive Map</PageTitle>
 
-<div class="container-fluid px-4 py-3" style="max-width: 1440px;">
-    <div class="rounded-4 p-3 p-md-4 mb-3 shadow-sm"
-         style="background: var(--atlas-surface); border: 1px solid var(--atlas-border);">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-            <div>
-                <div class="text-uppercase fw-semibold" style="font-size: 11px; letter-spacing: 0.08em; color: var(--atlas-muted);">
-                    Chronological Timeline
-                </div>
-                <h4 class="atlas-serif fw-bold mb-0" style="color: var(--atlas-ink);">
-                    @GetEpochTitle()
-                </h4>
+<div class="atlas-screen">
+    <section class="atlas-rail" aria-label="Timeline">
+        <h1 class="age-readout">
+            <span class="age-value">@AgeValue</span>
+            <span class="age-unit">@AgeUnit</span>
+        </h1>
+
+        <div class="strata" style="--pos: @ToCss(SliderValue / (double)SliderMax)">
+            <div class="strata-column" aria-hidden="true">
+                @for (int i = 0; i < Milestones.Length - 1; i++)
+                {
+                    <div class="strata-band strata-band-@i"></div>
+                }
+                <div class="strata-dug"></div>
             </div>
 
-            <span class="px-3 py-2 rounded-pill fw-semibold"
-                  style="background: var(--atlas-accent-soft); color: var(--atlas-accent); font-size: 14px;">
-                @FormatAgeLabel(CurrentMa)
-            </span>
-        </div>
-
-        <div class="position-relative px-1">
             <input type="range"
-                   class="timeline-slider w-100"
+                   class="timeline-slider"
                    min="0"
-                   max="@((Milestones.Length - 1) * 100)"
+                   max="@SliderMax"
                    step="1"
                    value="@SliderValue"
+                   aria-label="Time before present"
+                   aria-valuetext="@($"{AgeValue} {AgeUnit}")"
                    @oninput="OnSliderInput" />
 
-            <div class="d-flex justify-content-between mt-2">
-                @for (int i = 0; i < Milestones.Length; i++)
-                {
-                    var index = i;
-                    var isActive = Math.Abs(SliderValue - index * 100) < 35;
-                    <div class="text-center timeline-tick @(isActive ? "active-tick" : "")"
-                         @onclick="() => JumpToMilestone(index)">
-                        <div class="d-md-none fw-semibold text-nowrap" style="font-size: 10px;">@Milestones[index].CompactLabel</div>
-                        <div class="d-none d-md-block fw-semibold" style="font-size: 12px;">@Milestones[index].ShortLabel</div>
-                        <div class="d-none d-md-block" style="font-size: 10px; opacity: 0.7;">@Milestones[index].SubLabel</div>
-                    </div>
-                }
-            </div>
+            @for (int i = 0; i < Milestones.Length; i++)
+            {
+                var index = i;
+                var isActive = index == NearestMilestone;
+                <button type="button"
+                        class="timeline-tick @(isActive ? "active-tick" : "")"
+                        style="--at: @ToCss(index / (double)(Milestones.Length - 1))"
+                        @onclick="() => JumpToMilestone(index)">
+                    <span class="tick-label">@Milestones[index].Label</span>
+                    <span class="tick-label-short">@Milestones[index].CompactLabel</span>
+                    <span class="tick-title">@Milestones[index].EpochTitle</span>
+                </button>
+            }
         </div>
-    </div>
+    </section>
 
-    @if (loadFailed)
-    {
-        <div class="rounded-4 p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2" role="alert"
-             style="background: var(--atlas-accent-soft); border: 1px solid var(--atlas-accent); color: var(--atlas-ink);">
-            <span>
-                <strong>Archaeological sites could not be loaded.</strong>
-                The server is unavailable, so the map shows migration routes only.
-            </span>
-            <button class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
-                    style="background: var(--atlas-accent);"
-                    disabled="@isLoading"
-                    @onclick="LoadAtlasAsync">
-                @(isLoading ? "Loading..." : "Try again")
-            </button>
-        </div>
-    }
-
-    <div class="rounded-4 overflow-hidden shadow-sm" style="border: 1px solid var(--atlas-border);">
-        <div id="map" style="height: 640px; width: 100%;"></div>
-    </div>
-
-    <div class="d-flex flex-wrap column-gap-4 row-gap-2 mt-3 px-1" style="font-size: 13px;">
-        @foreach (var item in species)
+    <section class="atlas-stage" aria-label="Map">
+        @if (loadFailed)
         {
-            <span class="d-inline-flex align-items-center gap-2">
-                <span style="width: 12px; height: 12px; border-radius: 50%; background: @item.ColorHex;"></span>
-                @item.Name
-            </span>
+            <div class="atlas-alert" role="alert">
+                <span>
+                    <strong>Archaeological sites could not be loaded.</strong>
+                    The server is unavailable, so the map shows migration routes only.
+                </span>
+                <button class="atlas-button" disabled="@isLoading" @onclick="LoadAtlasAsync">
+                    @(isLoading ? "Loading..." : "Try again")
+                </button>
+            </div>
         }
-    </div>
+
+        <div id="map"></div>
+
+        @if (species.Count > 0)
+        {
+            <ul class="species-key" aria-label="Species colors">
+                @foreach (var item in species)
+                {
+                    <li><span class="species-swatch" style="background: @item.ColorHex"></span>@item.Name.Replace("Homo ", "H. ")</li>
+                }
+            </ul>
+        }
+    </section>
 </div>
 
-<style>
-    .timeline-slider {
-        -webkit-appearance: none;
-        appearance: none;
-        height: 8px;
-        background: #e6e1d6;
-        border-radius: 999px;
-        outline: none;
-        cursor: pointer;
-    }
-
-        .timeline-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--atlas-accent);
-            border: 3px solid #ffffff;
-            cursor: grab;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-            transition: transform 0.15s ease;
-        }
-
-            .timeline-slider::-webkit-slider-thumb:hover {
-                transform: scale(1.15);
-            }
-
-        .timeline-slider::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--atlas-accent);
-            border: 3px solid #ffffff;
-            cursor: grab;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-        }
-
-    .timeline-tick {
-        cursor: pointer;
-        user-select: none;
-        padding: 4px 8px;
-        border-radius: 6px;
-        color: var(--atlas-muted);
-        transition: all 0.15s ease;
-    }
-
-        .timeline-tick:hover {
-            background-color: #f0ece3;
-            color: var(--atlas-ink);
-        }
-
-    @@media (max-width: 767.98px) {
-        .timeline-tick {
-            flex: 1 1 auto;
-            padding: 4px 0;
-        }
-    }
-
-    .active-tick {
-        color: var(--atlas-accent);
-        background-color: var(--atlas-accent-soft);
-    }
-</style>
-
 @code {
-    private record TimelineMilestone(double Ma, string CompactLabel, string ShortLabel, string SubLabel, string EpochTitle);
+    private record TimelineMilestone(double Ma, string CompactLabel, string Label, string EpochTitle);
 
+    // Oldest first: the strata column draws them from the bottom up.
     private readonly TimelineMilestone[] Milestones =
     {
-        new(2.00,  "2 Ma",   "2.0 million", "years ago",     "The Dawn of Homo & Oldowan Tools"),
-        new(1.40,  "1.4 Ma", "1.4 million", "years ago",     "Out of Africa I & Eurasian Dispersal"),
-        new(0.80,  "800 ka", "800,000",     "years ago",     "Lower Pleistocene Dispersal Complete (800 ka)"),
-        new(0.30,  "300 ka", "300,000",     "years ago",     "Middle Pleistocene"),
-        new(0.07,  "70 ka",  "70,000",      "years ago",     "Late Pleistocene"),
-        new(0.012, "12 ka",  "12,000",      "years ago",     "End of Ice Age"),
-        new(0.006, "6 ka",   "4,000 BCE",   "6,000 yrs ago", "Chalcolithic Era"),
-        new(0.004, "4 ka",   "2,000 BCE",   "4,000 yrs ago", "First Settled Societies & Early Civilizations")
+        new(2.00,  "2 Ma",   "2 million",   "The dawn of Homo and Oldowan tools"),
+        new(1.40,  "1.4 Ma", "1.4 million", "Out of Africa I, first Eurasian dispersal"),
+        new(0.80,  "800 ka", "800,000",     "Lower Pleistocene dispersal complete"),
+        new(0.30,  "300 ka", "300,000",     "Middle Pleistocene"),
+        new(0.07,  "70 ka",  "70,000",      "Late Pleistocene"),
+        new(0.012, "12 ka",  "12,000",      "End of the Ice Age"),
+        new(0.006, "6 ka",   "6,000",       "Chalcolithic era"),
+        new(0.004, "4 ka",   "4,000",       "First settled societies and early civilizations")
     };
 
+    private int SliderMax => (Milestones.Length - 1) * 100;
+    private int NearestMilestone => Math.Clamp((int)Math.Round(SliderValue / 100.0), 0, Milestones.Length - 1);
     // Static so the position survives navigating to a site page and back.
     private static int SliderValue = 200;
     private List<Site> sites = new();
@@ -252,23 +185,32 @@
         await JS.InvokeVoidAsync("updateTimeline", CurrentMa);
     }
 
-    private string GetEpochTitle()
+    private int YearsAgo
     {
-        int nearest = (int)Math.Round(SliderValue / 100.0);
-        return Milestones[Math.Clamp(nearest, 0, Milestones.Length - 1)].EpochTitle;
+        get
+        {
+            // The Holocene needs finer rounding than the 1,000-year step used for older dates.
+            int step = CurrentMa <= 0.010 ? 100 : 1000;
+            return (int)Math.Round(CurrentMa * 1_000_000 / step) * step;
+        }
     }
 
-    private static string FormatAgeLabel(double ma)
+    private string AgeValue => CurrentMa >= 1.0
+        ? CurrentMa.ToString("0.00", CultureInfo.InvariantCulture)
+        : YearsAgo.ToString("N0", CultureInfo.InvariantCulture);
+
+    private string AgeUnit
     {
-        if (ma >= 1.0)
-            return $"{ma:0.00} million years ago";
+        get
+        {
+            if (CurrentMa >= 1.0)
+                return "million years ago";
 
-        // The Holocene needs finer rounding than the 1,000-year step used for older dates.
-        int step = ma <= 0.010 ? 100 : 1000;
-        int yearsAgo = (int)Math.Round(ma * 1_000_000 / step) * step;
-        if (yearsAgo <= 10_000)
-            return $"{yearsAgo - 2000:N0} BCE ({yearsAgo:N0} years ago)";
-
-        return $"{yearsAgo:N0} years ago";
+            return YearsAgo <= 10_000
+                ? string.Create(CultureInfo.InvariantCulture, $"years ago, {YearsAgo - 2000:N0} BCE")
+                : "years ago";
+        }
     }
+
+    private static string ToCss(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
 }

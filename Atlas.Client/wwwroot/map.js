@@ -26,13 +26,11 @@ window.loadMap = (sites, initialMa = 0.80) => {
     }
 
     const map = L.map('map', {
+        minZoom: 2,
         zoomControl: true
     }).setView(center, zoom);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-        maxZoom: 18
-    }).addTo(map);
+    initBasemap(map);
 
     window.atlasState.map = map;
     window.atlasState.routeItems = [];
@@ -65,6 +63,76 @@ function parseAgeRangeMa(ageStr) {
     const startMa = Math.max(...vals) * factor;
     const endMa = Math.min(...vals) * factor;
     return { startMa, endMa };
+}
+
+let landPromise = null;
+
+// Eurasia crosses the antimeridian, where longitudes jump from 180 to -180. Continue past 180
+// instead, or the outline closes through the whole map. Rings around a pole stay as they are.
+function unwrapRing(ring) {
+    let offset = 0;
+    const unwrapped = ring.map(([lng, lat], i) => {
+        if (i > 0) {
+            const jump = lng - ring[i - 1][0];
+            if (jump > 180) offset -= 360;
+            else if (jump < -180) offset += 360;
+        }
+        return [lng + offset, lat];
+    });
+    return offset === 0 ? unwrapped : ring;
+}
+
+// Plain land outlines at continental zooms: modern borders and names did not exist in deep time.
+// OpenStreetMap takes over once the reader zooms in to find a particular site.
+function initBasemap(map) {
+    const streetZoom = 6;
+    const addTiles = minZoom => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        minZoom,
+        maxZoom: 18
+    }).addTo(map);
+    const tiles = addTiles(streetZoom);
+
+    const pane = map.createPane('land');
+    pane.style.zIndex = 150;
+    pane.style.pointerEvents = 'none';
+
+    landPromise = landPromise || fetch('https://unpkg.com/world-atlas@2.0.2/land-50m.json')
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        })
+        .then(topology => {
+            const land = topojson.feature(topology, topology.objects.land);
+            (land.features || [land]).forEach(({ geometry }) => {
+                const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+                polygons.forEach(rings => rings.forEach((ring, i) => { rings[i] = unwrapRing(ring); }));
+            });
+            return land;
+        });
+
+    landPromise.then(land => {
+        if (window.atlasState.map !== map) return;
+
+        // World copies on both sides, because the Americas are drawn east of the antimeridian.
+        const renderer = L.canvas({ pane: 'land', padding: 0.5 });
+        [-360, 0, 360].forEach(shift => {
+            L.geoJSON(land, {
+                pane: 'land',
+                renderer,
+                interactive: false,
+                attribution: 'Land: Natural Earth',
+                coordsToLatLng: ([lng, lat]) => L.latLng(lat, lng + shift),
+                style: { stroke: false, fillColor: '#f4f3ee', fillOpacity: 1 }
+            }).addTo(map);
+        });
+    }).catch(error => {
+        landPromise = null;
+        console.warn('Land outlines are unavailable, using OpenStreetMap instead.', error);
+        if (window.atlasState.map !== map) return;
+        map.removeLayer(tiles);
+        addTiles(2);
+    });
 }
 
 function initSiteMarkers(map, sites) {

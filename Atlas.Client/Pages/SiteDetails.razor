@@ -8,152 +8,105 @@
 
 <PageTitle>@(site?.Name ?? (notFound ? "Site Not Found" : "Site Details")) — Human Evolution Atlas</PageTitle>
 
-<div class="container my-4 my-md-5" style="max-width: 960px;">
-    <button class="btn btn-light border mb-4 px-4 py-2 rounded-pill shadow-sm fw-medium"
-            style="border-color: var(--atlas-border) !important;"
-            @onclick="GoBack">
-        ← Back to Atlas Map
-    </button>
+@if (notFound)
+{
+    <div class="site-wrap site-message">
+        <h1>Site not found</h1>
+        <p>There is no archaeological site with Id @Id in the atlas.</p>
+        <button class="atlas-button" @onclick="GoBack">Back to the map</button>
+    </div>
+}
+else if (loadFailed)
+{
+    <div class="site-wrap site-message" role="alert">
+        <h1>Site could not be loaded</h1>
+        <p>The server is unavailable. Please try again in a moment.</p>
+        <button class="atlas-button" @onclick="LoadSiteAsync">Try again</button>
+    </div>
+}
+else if (site == null)
+{
+    <div class="site-wrap site-message" role="status">
+        <p>Loading site...</p>
+    </div>
+}
+else
+{
+    var hasImage = !string.IsNullOrEmpty(site.ImageUrl) && !imageFailed;
 
-    @if (notFound)
-    {
-        <div class="text-center py-5">
-            <h1 class="atlas-serif fw-bold fs-3">Site not found</h1>
-            <p style="color: var(--atlas-muted);">There is no archaeological site with Id @Id in the atlas.</p>
-        </div>
-    }
-    else if (loadFailed)
-    {
-        <div class="text-center py-5" role="alert">
-            <h1 class="atlas-serif fw-bold fs-3">Site could not be loaded</h1>
-            <p style="color: var(--atlas-muted);">The server is unavailable. Please try again in a moment.</p>
-            <button class="btn rounded-pill px-4 fw-semibold text-white"
-                    style="background: var(--atlas-accent);"
-                    @onclick="LoadSiteAsync">
-                Try again
-            </button>
-        </div>
-    }
-    else if (site == null)
-    {
-        <div class="text-center py-5">
-            <div class="spinner-border" style="color: var(--atlas-accent);" role="status"></div>
-            <p class="mt-3" style="color: var(--atlas-muted);">Loading archaeological site...</p>
-        </div>
-    }
-    else
-    {
-        <div class="rounded-4 shadow-sm overflow-hidden"
-             style="background: var(--atlas-surface); border: 1px solid var(--atlas-border);">
-            <div class="row g-0">
-                @if (!string.IsNullOrEmpty(site.ImageUrl))
-                {
-                    <div class="col-md-5 d-flex align-items-center justify-content-center p-3 p-md-4"
-                         style="background: #ede9e0;">
-                        <img src="@site.ImageUrl"
-                             class="img-fluid rounded-3 shadow-sm"
-                             alt="@site.Name"
-                             style="max-height: 360px; width: 100%; object-fit: cover;" />
-                    </div>
-                }
-
-                <div class="@(!string.IsNullOrEmpty(site.ImageUrl) ? "col-md-7" : "col-12")">
-                    <div class="p-4 p-md-5">
-                        <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
-                            <span class="px-3 py-1 rounded-pill fw-semibold"
-                                  style="background: var(--atlas-accent-soft); color: var(--atlas-accent); font-size: 13px;">
-                                @site.Age
-                            </span>
-                            <span class="px-3 py-1 rounded-pill"
-                                  style="background: #f0ece3; color: var(--atlas-muted); font-size: 12px;">
-                                @site.Latitude.ToString("0.00", CultureInfo.InvariantCulture)°,
-                                @site.Longitude.ToString("0.00", CultureInfo.InvariantCulture)°
-                            </span>
-                        </div>
-
-                        <h1 class="atlas-serif fw-bold mb-1" style="color: var(--atlas-ink);">@site.Name</h1>
-                        <p class="fs-5 mb-4" style="color: var(--atlas-muted);">@site.Location</p>
-
-                        @if (!string.IsNullOrEmpty(site.AlternativeTaxonomy))
-                        {
-                            <hr style="border-color: var(--atlas-border);" />
-                            <div class="pt-2">
-                                <div class="text-uppercase fw-bold mb-2"
-                                     style="font-size: 11px; letter-spacing: 0.08em; color: var(--atlas-muted);">
-                                    Taxonomy &amp; Context
-                                </div>
-                                <p class="mb-0" style="color: #3a4046; line-height: 1.65;">
-                                    @site.AlternativeTaxonomy
-                                </p>
-                            </div>
-                        }
-                    </div>
-                </div>
+    <article>
+        <header class="site-head">
+            <div class="site-wrap">
+                <a href="/" class="atlas-link">Back to the map</a>
+                <h1 class="site-title @(site.Name.Length > 32 ? "site-title-long" : "")">@site.Name</h1>
             </div>
+        </header>
 
-            @if (site.Artifacts != null && site.Artifacts.Any())
+        <div class="site-wrap">
+            <dl class="site-facts">
+                <div>
+                    <dt>Age</dt>
+                    <dd>@site.Age</dd>
+                </div>
+                <div>
+                    <dt>Location</dt>
+                    <dd>@site.Location</dd>
+                </div>
+                <div>
+                    <dt>Coordinates</dt>
+                    <dd>@FormatCoordinates(site)</dd>
+                </div>
+                <a href="@GetGoogleEarthUrl(site)" target="_blank" rel="noopener noreferrer" class="atlas-link">
+                    Open in Google Earth
+                </a>
+            </dl>
+
+            @if (hasImage || !string.IsNullOrEmpty(site.AlternativeTaxonomy))
             {
-                <div class="p-4 p-md-5" style="border-top: 1px solid var(--atlas-border); background: #faf8f5;">
-                    <div class="text-uppercase fw-bold mb-3"
-                         style="font-size: 11px; letter-spacing: 0.08em; color: var(--atlas-muted);">
-                        Artifacts &amp; Stone Tool Industries
-                    </div>
+                <div class="site-body @(hasImage ? "" : "site-body-text")">
+                    @if (hasImage)
+                    {
+                        <figure class="site-figure">
+                            <img src="@site.ImageUrl" alt="@site.Name" @onerror="() => imageFailed = true" />
+                        </figure>
+                    }
 
-                    <div class="row g-3">
-                        @foreach (var artifact in site.Artifacts)
-                        {
-                            <div class="@(site.Artifacts.Count > 1 ? "col-md-6" : "col-12")">
-                                <div class="p-3 p-md-4 rounded-3 h-100 d-flex flex-column justify-content-between"
-                                     style="background: var(--atlas-surface); border: 1px solid var(--atlas-border);">
-                                    <div>
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                                            <strong class="atlas-serif fs-6" style="color: var(--atlas-ink);">
-                                                @artifact.Name
-                                            </strong>
-                                            <span class="px-2 py-1 rounded-pill fw-medium"
-                                                  style="background: #ede9e0; color: #3a4046; font-size: 11px;">
-                                                @artifact.Industry
-                                            </span>
-                                        </div>
-
-                                        <div class="small mb-2" style="color: var(--atlas-muted);">
-                                            <strong>Material:</strong> @artifact.Material &nbsp;•&nbsp; @artifact.Age
-                                        </div>
-
-                                        <p class="small mb-3" style="color: #3a4046; line-height: 1.55;">
-                                            @artifact.Description
-                                        </p>
-                                    </div>
-
-                                    @if (!string.IsNullOrEmpty(artifact.ImageUrl))
-                                    {
-                                        <div class="rounded-2 p-2 d-flex align-items-center justify-content-center"
-                                             style="background: #f5f2eb; border: 1px solid var(--atlas-border);">
-                                            <img src="@artifact.ImageUrl"
-                                                 alt="@artifact.Name"
-                                                 class="img-fluid rounded-1"
-                                                 style="max-height: 230px; width: 100%; object-fit: contain;" />
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        }
-                    </div>
+                    @if (!string.IsNullOrEmpty(site.AlternativeTaxonomy))
+                    {
+                        <section>
+                            <h2>Taxonomy and context</h2>
+                            <p class="site-note">@site.AlternativeTaxonomy</p>
+                        </section>
+                    }
                 </div>
             }
 
-            <div class="px-4 px-md-5 py-4" style="border-top: 1px solid var(--atlas-border); background: var(--atlas-surface);">
-                <a href="@GetGoogleEarthUrl(site)"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="btn btn-lg w-100 rounded-3 fw-semibold text-white"
-                   style="background-color: #1e2328;">
-                    Explore Coordinates in Google Earth ↗
-                </a>
-            </div>
+            @if (site.Artifacts != null && site.Artifacts.Any())
+            {
+                <section class="site-finds">
+                    <h2>Stone tools and artifacts</h2>
+
+                    @foreach (var artifact in site.Artifacts)
+                    {
+                        <div class="find">
+                            @if (!string.IsNullOrEmpty(artifact.ImageUrl))
+                            {
+                                <img src="@artifact.ImageUrl" alt="@artifact.Name" />
+                            }
+                            <div class="find-name">
+                                <h3>@artifact.Name</h3>
+                                <p>@artifact.Industry</p>
+                                <p>@artifact.Material</p>
+                                <p>@artifact.Age</p>
+                            </div>
+                            <p class="find-text">@artifact.Description</p>
+                        </div>
+                    }
+                </section>
+            }
         </div>
-    }
-</div>
+    </article>
+}
 
 @code {
     [Parameter]
@@ -162,6 +115,7 @@
     private Site? site;
     private bool notFound;
     private bool loadFailed;
+    private bool imageFailed;
 
     protected override Task OnInitializedAsync() => LoadSiteAsync();
 
@@ -190,6 +144,13 @@
     private void GoBack()
     {
         Navigation.NavigateTo("/");
+    }
+
+    private static string FormatCoordinates(Site s)
+    {
+        var lat = Math.Abs(s.Latitude).ToString("0.00", CultureInfo.InvariantCulture);
+        var lng = Math.Abs(s.Longitude).ToString("0.00", CultureInfo.InvariantCulture);
+        return $"{lat}° {(s.Latitude < 0 ? "S" : "N")}, {lng}° {(s.Longitude < 0 ? "W" : "E")}";
     }
 
     private static string GetGoogleEarthUrl(Site s)

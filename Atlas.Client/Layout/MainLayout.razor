@@ -1,33 +1,12 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="min-vh-100 d-flex flex-column">
-    <header class="border-bottom" style="background-color: #1e2328; border-color: #2f363d !important;">
-        <div class="container-fluid px-4 py-3 d-flex justify-content-between align-items-center">
-            <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
-                <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#b84a27;"></span>
-                <span class="atlas-serif text-white fw-bold fs-5 tracking-tight">
-                    Human Evolution Atlas
-                </span>
-                <span class="badge rounded-pill ms-2 d-none d-sm-inline-block"
-                      style="background: rgba(255,255,255,0.1); color: #d6d2c9; font-weight: 500; font-size: 11px;">
-                    Paleoanthropology &amp; Lithic Industries
-                </span>
-            </a>
+<header class="atlas-header">
+    <a href="/" class="atlas-brand">Human Evolution Atlas</a>
+    <nav class="atlas-nav">
+        <a href="https://github.com/vkisssss/DeepTimeAtlas" target="_blank" rel="noopener noreferrer" class="atlas-link">GitHub</a>
+    </nav>
+</header>
 
-            <nav class="d-flex align-items-center gap-4">
-                <a href="/" class="text-decoration-none small fw-medium text-light opacity-75">
-                    Interactive Map
-                </a>
-                <a href="https://github.com/vkisssss/DeepTimeAtlas"
-                   target="_blank"
-                   class="text-decoration-none small fw-medium text-light opacity-75">
-                    GitHub
-                </a>
-            </nav>
-        </div>
-    </header>
-
-    <main class="flex-grow-1">
-        @Body
-    </main>
-</div>
+<main>
+    @Body
+</main>

@@ -16,14 +16,15 @@ Interactive web atlas of human evolution, prehistoric migrations, and early civi
 - **UI & Mapping (CDN/static in `wwwroot/index.html`):**
   - Bootstrap (`lib/bootstrap/dist/css/bootstrap.min.css`)
   - Leaflet `1.9.4` + `leaflet-polylinedecorator@1.6.0`
-  - Google Fonts: `Inter` & `Lora`
+  - `topojson-client@3.1.0` + `world-atlas@2.0.2` (Natural Earth land outlines, fetched by `map.js`)
+  - Google Fonts: `Archivo` (variable width and weight; the only typeface)
   - Styles: `wwwroot/css/app.css`
   - Map script: **`wwwroot/map.js`** (directly under `wwwroot/`, NOT `wwwroot/js/`)
   - .NET 10 WebAssembly loader: `_framework/blazor.webassembly#[.{fingerprint}].js`
 
 ## `wwwroot/map.js` Contracts (Do Not Break)
 ### JSInterop Entry Points
-- `window.loadMap(sites, initialMa = 0.80)` — initializes Leaflet map (`setView([28.0, 45.0], 3)`, OpenStreetMap tiles), builds migration routes and site markers, then runs `updateTimeline(initialMa)`.
+- `window.loadMap(sites, initialMa = 0.80)` — initializes Leaflet map (`setView([28.0, 45.0], 3)`, label-free Natural Earth land, OpenStreetMap tiles from zoom 6 or when the land data fails to load), builds migration routes and site markers, then runs `updateTimeline(initialMa)`.
 - `window.updateTimeline(currentMa)` — updates visibility/opacity of markers and interpolated length/arrowheads of migration routes.
 - `window.atlasState = { map, routeItems, siteItems, rangeItems, overlays }` — global runtime state.
 
@@ -43,6 +44,11 @@ Interactive web atlas of human evolution, prehistoric migrations, and early civi
   - Do not anchor the Americas route to Monte Verde: its ~14.5 ka age was disputed in 2026.
 - **Species ranges (`rangeItems`):**
   - `window.atlasData.ranges` lists phases (`startMa`, `endMa`, `areas`) per `speciesId`. They are coarse, approximate outlines drawn in the `ranges` pane under the routes.
+
+### Visual Design
+- Yellow (`--quaternary`) is the chart color of the Quaternary period; ink rules, square corners, no shadows or pills.
+- The timeline is a stratigraphic column (`.strata` in `Home.razor`): oldest at the bottom, layers above the slider are "dug away". Below 900px it turns horizontal, oldest on the left. Band patterns are decorative, not real lithology.
+- Styles live in `wwwroot/css/app.css`; avoid inline styles in pages.
 
 ### Marker Popup & CSS Hooks
 Do not rename or strip these classes or fallback chains when editing `map.js` or `app.css`:
