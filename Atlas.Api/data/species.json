@@ -4,14 +4,14 @@
     "slug": "homo-erectus",
     "name": "Homo erectus",
     "description": "Early human species.",
-    "colorHex": "#FF5733"
+    "colorHex": "#C0392B"
   },
   {
     "Id": 2,
     "slug": "homo-heidelbergensis",
     "name": "Homo heidelbergensis",
     "description": "Extinct species of the genus Homo.",
-    "colorHex": "#33FF57"
+    "colorHex": "#E67E22"
   },
 
   {
@@ -19,42 +19,42 @@
     "slug": "homo-ergaster",
     "name": "Homo ergaster",
     "description": "Early African hominin species, often considered the African counterpart or direct ancestor of Asian Homo erectus.",
-    "colorHex": "#3357FF"
+    "colorHex": "#D4A017"
   },
   {
     "Id": 4,
     "slug": "Denisovan hominin",
     "name": "Denisovan hominin",
     "description": "Archaic Pleistocene hominins closely related to Neanderthals, ranging across Siberia, the Tibetan Plateau, and East Asia. Identified primarily through paleogenomics and ancient proteins, they interbred with both Neanderthals and early modern humans.",
-    "colorHex": "#6D597A"
+    "colorHex": "#1E8449"
   },
   {
     "Id": 5,
     "slug": "homo-neanderthalensis",
     "name": "Homo neanderthalensis",
     "description": "Eurasian archaic humans adapted to cold Pleistocene environments, known for Mousterian stone tools, complex social behavior, symbolic practices, and interbreeding with early Homo sapiens and Denisovans.",
-    "colorHex": "#C85A32"
+    "colorHex": "#1F6FB5"
   },
   {
     "Id": 6,
     "slug": "homo-sapiens",
     "name": "Homo sapiens",
     "description": "Anatomically modern humans originating in Africa around 300,000 years ago, characterized by advanced symbolic thought, complex language, technological innovation, and global dispersal.",
-    "colorHex": "#3B7A57"
+    "colorHex": "#7B3FA0"
   },
   {
     "Id": 7,
     "slug": "homo-helmei",
     "name": "Homo helmei",
     "description": "Transitional African Middle-to-Late Pleistocene hominins (circa 300,000–130,000 years ago) bridging archaic Homo heidelbergensis / Homo rhodesiensis and anatomically modern Homo sapiens, characterized by a mosaic of modern braincase expansion and retained archaic brow ridges.",
-    "colorHex": "#2E858C"
+    "colorHex": "#E0559A"
   },
   {
     "Id": 8,
     "Name": "Homo floresiensis",
     "Slug": "homo-floresiensis",
     "Description": "An extinct, small-bodied hominin species (nicknamed 'the Hobbit') endemic to the Indonesian island of Flores during the Late Pleistocene (~100–60 thousand years ago). Standing around 1.06 m tall with an endocranial volume of ~380–420 cm³, Homo floresiensis combined a mosaic of primitive, Australopithecus- and early Homo-like postcranial traits with advanced stone tool use, likely evolving via insular dwarfism from an early Asian Homo erectus ancestor.",
-    "ColorHex": "#4A7C59"
+    "ColorHex": "#5D4037"
   }
 
 ]

@@ -17,18 +17,28 @@ namespace Atlas.Api.Services
                 PropertyNameCaseInsensitive = true
             };
 
-            if (!await context.Species.AnyAsync())
+            var speciesPath = GetFilePath(env, "species.json");
+            if (File.Exists(speciesPath))
             {
-                var speciesPath = GetFilePath(env, "species.json");
-                if (File.Exists(speciesPath))
+                var json = await File.ReadAllTextAsync(speciesPath);
+                var speciesList = JsonSerializer.Deserialize<List<Species>>(json, options);
+                if (speciesList != null && speciesList.Count > 0)
                 {
-                    var json = await File.ReadAllTextAsync(speciesPath);
-                    var speciesList = JsonSerializer.Deserialize<List<Species>>(json, options);
-                    if (speciesList != null && speciesList.Count > 0)
+                    var existingSpecies = await context.Species.ToDictionaryAsync(s => s.Id);
+
+                    foreach (var species in speciesList)
                     {
-                        await context.Species.AddRangeAsync(speciesList);
-                        await context.SaveChangesAsync();
+                        if (existingSpecies.TryGetValue(species.Id, out var existing))
+                        {
+                            existing.ColorHex = species.ColorHex;
+                        }
+                        else
+                        {
+                            await context.Species.AddAsync(species);
+                        }
                     }
+
+                    await context.SaveChangesAsync();
                 }
             }
 
@@ -40,17 +50,36 @@ namespace Atlas.Api.Services
 
                 if (siteDtos != null && siteDtos.Count > 0)
                 {
-                    var existingSiteNames = await context.Site
-                        .Select(s => s.Name)
+                    var speciesIds = await context.Species
+                        .Select(s => s.Id)
                         .ToListAsync();
 
-                    var allSpecies = await context.Species.ToListAsync();
+                    var unknownSpecies = siteDtos.FirstOrDefault(s => !speciesIds.Contains(s.SpeciesId));
+                    if (unknownSpecies != null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Site '{unknownSpecies.Name}' references unknown SpeciesId {unknownSpecies.SpeciesId}.");
+                    }
+
+                    var existingSites = await context.Site.ToListAsync();
+                    var existingSiteNames = existingSites.Select(s => s.Name).ToList();
+
+                    // Bring already seeded sites in line with the JSON. Names are not unique, so prefer the entry with the same age.
+                    foreach (var site in existingSites)
+                    {
+                        var dto = siteDtos.FirstOrDefault(s => s.Name == site.Name && s.Age == site.Age)
+                            ?? siteDtos.FirstOrDefault(s => s.Name == site.Name);
+
+                        if (dto != null)
+                        {
+                            site.SpeciesId = dto.SpeciesId;
+                            site.Age = dto.Age;
+                            site.AlternativeTaxonomy = dto.AlternativeTaxonomy;
+                        }
+                    }
 
                     foreach (var dto in siteDtos.Where(s => !existingSiteNames.Contains(s.Name)))
                     {
-                        var matchedSpecies = allSpecies.FirstOrDefault(sp =>
-                            sp.Name.Equals(dto.Species, StringComparison.OrdinalIgnoreCase));
-
                         var site = new Site
                         {
                             Name = dto.Name,
@@ -59,7 +88,7 @@ namespace Atlas.Api.Services
                             Latitude = dto.Latitude,
                             Longitude = dto.Longitude,
                             ImageUrl = dto.ImageUrl,
-                            SpeciesId = matchedSpecies != null ? matchedSpecies.Id : 1,
+                            SpeciesId = dto.SpeciesId,
                             AlternativeTaxonomy = dto.AlternativeTaxonomy
                         };
 
@@ -132,7 +161,7 @@ namespace Atlas.Api.Services
         public string Age { get; set; } = string.Empty;
         public double Latitude { get; set; }
         public double Longitude { get; set; }
-        public string Species { get; set; } = string.Empty;
+        public int SpeciesId { get; set; }
         public string? AlternativeTaxonomy { get; set; }
         public string? ImageUrl { get; set; }
     }

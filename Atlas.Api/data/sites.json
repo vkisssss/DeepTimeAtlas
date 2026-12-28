@@ -104,10 +104,10 @@
     "Location": "China",
     "Latitude": 34.167,
     "Longitude": 109.500,
-    "Age": "About 0.75 - 1.15 million ya.",
+    "Age": "About 0.7 - 1.63 million ya.",
     "SpeciesId": 1,
     "ImageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Lantian_Man_IVPP.jpg/960px-Lantian_Man_IVPP.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "AlternativeTaxonomy": "Subspecies Homo erectus lantianensis; originally described as Sinanthropus lantianensis; morphologically archaic East Asian Homo erectus with small cranial capacity."
+    "AlternativeTaxonomy": "Subspecies Homo erectus lantianensis; originally described as Sinanthropus lantianensis; morphologically archaic East Asian Homo erectus with small cranial capacity. The Gongwangling cranium was redated in 2015 from ~1.15 Ma to ~1.63 Ma (loess-paleosol stratigraphy and paleomagnetism), among the oldest hominin cranial remains outside Africa after Dmanisi (Id: 3); the Chenjiawo mandible is much younger (~0.68-0.71 Ma)."
   },
   {
     "Id": 11,
@@ -126,10 +126,10 @@
     "Location": "Indonesia",
     "Latitude": -7.450,
     "Longitude": 110.833,
-    "Age": "About 0.7 - 1.15 million ya.",
+    "Age": "About 0.7 - 1.5 million ya.",
     "SpeciesId": 1,
     "ImageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Sangiran_17-02.JPG/1920px-Sangiran_17-02.JPG?utm_source=cs.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
-    "AlternativeTaxonomy": "Pithecanthropus erectus; classic East Asian Homo erectus (sensu stricto). Includes famous specimen Sangiran 17 (S17) — the most complete Javanese hominin cranium."
+    "AlternativeTaxonomy": "Pithecanthropus erectus; classic East Asian Homo erectus (sensu stricto). Includes famous specimen Sangiran 17 (S17) — the most complete Javanese hominin cranium. First appearance is debated: zircon dating (Matsu'ura et al., 2020, Science) supports ~1.3 Ma and no earlier than ~1.5 Ma, while cosmogenic nuclide dating (2022, Scientific Reports) supports ~1.8 Ma."
   },
   {
     "Id": 13,
@@ -465,7 +465,7 @@
     "Location": "Uzbekistan",
     "Latitude": 38.133,
     "Longitude": 67.067,
-    "Age": "About 70????????dasha dura thousand ya.",
+    "Age": "About 70 thousand ya.",
     "SpeciesId": 5,
     "ImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRu0jxclW_CSs_G6H0AZcQT_6-DMQDS2w7QPqzLtgMgyw&s=10",
     "AlternativeTaxonomy": "Site of the Teshik-Tash 1 juvenile cranium and partial skeleton (Baysuntau Mountains, Surxondaryo Region); classified as Homo neanderthalensis (confirmed by 2007 ancient mitochondrial DNA analysis), representing one of the easternmost known Neanderthal sites, accompanied by Mousterian tools and a ring of Siberian ibex horns."
@@ -1500,10 +1500,10 @@
     "Location": "Chile",
     "Latitude": -41.50,
     "Longitude": -73.20,
-    "Age": "About 14.2-14.8 thousand ya.",
+    "Age": "About 14.2-14.8 thousand ya (disputed).",
     "SpeciesId": 6,
     "ImageUrl": "https://www.researchgate.net/publication/271442358/figure/fig9/AS:668773564563456@1536459451017/Points-form-Monte-Verde-II-photo-courtesy-of-T-Dillehay.jpg",
-    "AlternativeTaxonomy": "Landmark open-air Late Pleistocene camp along Chinchihuapi Creek near Puerto Montt (Los Lagos Region, southern Chile), excavated starting in 1977 by Tom D. Dillehay (and later revisited with Mario Pino). Sealed under a waterlogged peat bog that preserved extraordinary organic remains, Monte Verde II yielded wooden tent-frame foundations, cordage, hide fragments, hearths, a human footprint, medicinal plants, nine species of marine seaweed (some from >15 km away), gomphothere bones, and stone tools (including unfluted El Jobo-like points and bolas stones). Radiocarbon dates place Monte Verde II at ~12.3–12.8 ka uncalibrated 14C BP (~14.2–14.8 ka cal BP; Dillehay et al., 2008, Science). Formally endorsed by a skeptical peer-review panel in 1997, it became the definitive site that overturned the 'Clovis-first' paradigm—proving humans reached southern South America well before North American Clovis (Blackwater Draw, Id: 122; Anzick-1, Id: 120) and roughly coeval with Paisley Caves (Id: 119) and Swan Point (Id: 117). Deeper Monte Verde I levels yielded disputed dates of ~18.5 ka (or older ~33 ka claims) that remain heavily debated."
+    "AlternativeTaxonomy": "Landmark open-air Late Pleistocene camp along Chinchihuapi Creek near Puerto Montt (Los Lagos Region, southern Chile), excavated starting in 1977 by Tom D. Dillehay (and later revisited with Mario Pino). Sealed under a waterlogged peat bog that preserved extraordinary organic remains, Monte Verde II yielded wooden tent-frame foundations, cordage, hide fragments, hearths, a human footprint, medicinal plants, nine species of marine seaweed (some from >15 km away), gomphothere bones, and stone tools (including unfluted El Jobo-like points and bolas stones). Radiocarbon dates place Monte Verde II at ~12.3–12.8 ka uncalibrated 14C BP (~14.2–14.8 ka cal BP; Dillehay et al., 2008, Science). Formally endorsed by a skeptical peer-review panel in 1997, it became the definitive site that overturned the 'Clovis-first' paradigm—proving humans reached southern South America well before North American Clovis (Blackwater Draw, Id: 122; Anzick-1, Id: 120) and roughly coeval with Paisley Caves (Id: 119) and Swan Point (Id: 117). Deeper Monte Verde I levels yielded disputed dates of ~18.5 ka (or older ~33 ka claims) that remain heavily debated. In 2026 Surovell et al. (Science) argued that Monte Verde II is Middle Holocene (~4.2-8.2 ka), with Ice Age wood redeposited into younger sediments above an ~11 ka tephra; Dillehay and colleagues reject this and defend the ~14.5 ka age, so the date is currently disputed."
   },
   {
     "Id": 135,
