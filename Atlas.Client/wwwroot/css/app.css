@@ -695,6 +695,15 @@ h1:focus {
         object-position: top left;
     }
 
+.site-figure figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+    .site-figure figcaption a {
+        color: var(--ink-soft);
+    }
+
 .site-body h2,
 .site-finds h2 {
     margin: 0 0 18px;

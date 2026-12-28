@@ -81,6 +81,7 @@ namespace Atlas.Api.Services
                         {
                             site.SpeciesId = dto.SpeciesId;
                             site.Age = dto.Age;
+                            site.ImageUrl = dto.ImageUrl;
                             site.AlternativeTaxonomy = dto.AlternativeTaxonomy;
                         }
                     }

@@ -68,6 +68,9 @@ else
                     {
                         <figure class="site-figure">
                             <img src="@site.ImageUrl" alt="@site.Name" @onerror="() => imageFailed = true" />
+                            <figcaption>
+                                <a href="@GetImageSource(site.ImageUrl!)" target="_blank" rel="noopener noreferrer">@GetImageCredit(site.ImageUrl!)</a>
+                            </figcaption>
                         </figure>
                     }
 
@@ -145,6 +148,25 @@ else
     {
         Navigation.NavigateTo("/");
     }
+
+    // Commons licenses require attribution: the file page names the author and the license.
+    private static string? GetCommonsFilePage(string imageUrl)
+    {
+        var uri = new Uri(imageUrl);
+        if (!uri.Host.EndsWith(".wikimedia.org") || !uri.AbsolutePath.StartsWith("/wikipedia/commons/"))
+            return null;
+
+        // /wikipedia/commons/a/ab/Name.jpg or /wikipedia/commons/thumb/a/ab/Name.jpg/960px-Name.jpg
+        var parts = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var nameIndex = parts[2] == "thumb" ? 5 : 4;
+        return parts.Length > nameIndex ? $"https://commons.wikimedia.org/wiki/File:{parts[nameIndex]}" : null;
+    }
+
+    private static string GetImageSource(string imageUrl) => GetCommonsFilePage(imageUrl) ?? imageUrl;
+
+    private static string GetImageCredit(string imageUrl) => GetCommonsFilePage(imageUrl) != null
+        ? "Photo: Wikimedia Commons, see author and license"
+        : $"Photo: {new Uri(imageUrl).Host}";
 
     private static string FormatCoordinates(Site s)
     {
