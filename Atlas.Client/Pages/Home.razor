@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using System.Text.Json
 @using Atlas.Domain
 @using Atlas.Domain.Entities
 @inject HttpClient Http
@@ -49,6 +50,23 @@
             </div>
         </div>
     </div>
+
+    @if (loadFailed)
+    {
+        <div class="rounded-4 p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2" role="alert"
+             style="background: var(--atlas-accent-soft); border: 1px solid var(--atlas-accent); color: var(--atlas-ink);">
+            <span>
+                <strong>Archaeological sites could not be loaded.</strong>
+                The server is unavailable, so the map shows migration routes only.
+            </span>
+            <button class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
+                    style="background: var(--atlas-accent);"
+                    disabled="@isLoading"
+                    @onclick="LoadAtlasAsync">
+                @(isLoading ? "Loading..." : "Try again")
+            </button>
+        </div>
+    }
 
     <div class="rounded-4 overflow-hidden shadow-sm" style="border: 1px solid var(--atlas-border);">
         <div id="map" style="height: 640px; width: 100%;"></div>
@@ -147,8 +165,10 @@
 
     // Static so the position survives navigating to a site page and back.
     private static int SliderValue = 200;
-    private List<Site>? sites;
+    private List<Site> sites = new();
     private List<Species> species = new();
+    private bool isLoading;
+    private bool loadFailed;
 
     private double CurrentMa
     {
@@ -164,36 +184,57 @@
     {
         if (firstRender)
         {
-            sites = await Http.GetFromJsonAsync<List<Site>>("api/sites");
-            if (sites != null)
-            {
-                species = await Http.GetFromJsonAsync<List<Species>>("api/species") ?? new();
-                species.Sort((a, b) => a.Id.CompareTo(b.Id));
-                StateHasChanged();
-
-                var speciesById = species.ToDictionary(s => s.Id);
-                var mapSites = sites.Select(site =>
-                {
-                    var siteSpecies = speciesById.GetValueOrDefault(site.SpeciesId);
-                    return new
-                    {
-                        site.Id,
-                        site.SpeciesId,
-                        site.Name,
-                        site.Location,
-                        site.Latitude,
-                        site.Longitude,
-                        site.Age,
-                        site.ImageUrl,
-                        site.Artifacts,
-                        Species = siteSpecies?.Name,
-                        SpeciesColor = siteSpecies?.ColorHex
-                    };
-                });
-
-                await JS.InvokeVoidAsync("loadMap", mapSites, CurrentMa);
-            }
+            await LoadAtlasAsync();
         }
+    }
+
+    private async Task LoadAtlasAsync()
+    {
+        isLoading = true;
+        try
+        {
+            sites = await Http.GetFromJsonAsync<List<Site>>("api/sites") ?? new();
+            species = await Http.GetFromJsonAsync<List<Species>>("api/species") ?? new();
+            species.Sort((a, b) => a.Id.CompareTo(b.Id));
+            loadFailed = false;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            // Console.Error would also trigger the global Blazor error bar.
+            Console.WriteLine($"Failed to load atlas data: {ex.Message}");
+            sites = new();
+            species = new();
+            loadFailed = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+
+        StateHasChanged();
+
+        var speciesById = species.ToDictionary(s => s.Id);
+        var mapSites = sites.Select(site =>
+        {
+            var siteSpecies = speciesById.GetValueOrDefault(site.SpeciesId);
+            return new
+            {
+                site.Id,
+                site.SpeciesId,
+                site.Name,
+                site.Location,
+                site.Latitude,
+                site.Longitude,
+                site.Age,
+                site.ImageUrl,
+                site.Artifacts,
+                Species = siteSpecies?.Name,
+                SpeciesColor = siteSpecies?.ColorHex
+            };
+        });
+
+        // Without sites the map still shows the migration routes.
+        await JS.InvokeVoidAsync("loadMap", mapSites, CurrentMa);
     }
 
     private async Task OnSliderInput(ChangeEventArgs e)

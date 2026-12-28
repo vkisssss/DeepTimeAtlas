@@ -1,10 +1,12 @@
 ﻿@page "/site/{Id:int}"
 @using System.Globalization
+@using System.Net
+@using System.Text.Json
 @using Atlas.Domain.Entities
 @inject HttpClient Http
 @inject NavigationManager Navigation
 
-<PageTitle>@(site?.Name ?? "Site Details") — Human Evolution Atlas</PageTitle>
+<PageTitle>@(site?.Name ?? (notFound ? "Site Not Found" : "Site Details")) — Human Evolution Atlas</PageTitle>
 
 <div class="container my-4 my-md-5" style="max-width: 960px;">
     <button class="btn btn-light border mb-4 px-4 py-2 rounded-pill shadow-sm fw-medium"
@@ -13,7 +15,26 @@
         ← Back to Atlas Map
     </button>
 
-    @if (site == null)
+    @if (notFound)
+    {
+        <div class="text-center py-5">
+            <h1 class="atlas-serif fw-bold fs-3">Site not found</h1>
+            <p style="color: var(--atlas-muted);">There is no archaeological site with Id @Id in the atlas.</p>
+        </div>
+    }
+    else if (loadFailed)
+    {
+        <div class="text-center py-5" role="alert">
+            <h1 class="atlas-serif fw-bold fs-3">Site could not be loaded</h1>
+            <p style="color: var(--atlas-muted);">The server is unavailable. Please try again in a moment.</p>
+            <button class="btn rounded-pill px-4 fw-semibold text-white"
+                    style="background: var(--atlas-accent);"
+                    @onclick="LoadSiteAsync">
+                Try again
+            </button>
+        </div>
+    }
+    else if (site == null)
     {
         <div class="text-center py-5">
             <div class="spinner-border" style="color: var(--atlas-accent);" role="status"></div>
@@ -139,10 +160,31 @@
     public int Id { get; set; }
 
     private Site? site;
+    private bool notFound;
+    private bool loadFailed;
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => LoadSiteAsync();
+
+    private async Task LoadSiteAsync()
     {
-        site = await Http.GetFromJsonAsync<Site>($"api/sites/{Id}");
+        notFound = false;
+        loadFailed = false;
+
+        try
+        {
+            site = await Http.GetFromJsonAsync<Site>($"api/sites/{Id}");
+            notFound = site == null;
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            notFound = true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            // Console.Error would also trigger the global Blazor error bar.
+            Console.WriteLine($"Failed to load site {Id}: {ex.Message}");
+            loadFailed = true;
+        }
     }
 
     private void GoBack()
