@@ -1,98 +1,126 @@
+# Human Evolution Atlas
 
-# Deep Time Atlas
+An interactive map of human evolution, prehistoric migrations and early civilizations, from 2 million to 4,000 years ago.
 
-An interactive map of early human migrations, from roughly 300,000 to 10,000 years ago.
+![Map with the strata timeline at 800,000 years ago](docs/map.jpg)
 
-**Status: planning / early development. There is no runnable version yet.**
+Drag the timeline down through the layers and the map goes back in time: archaeological sites appear, fade and disappear, migration routes grow, and the ranges of human species shift.
 
----
+## What it does
 
-## About
+- **162 sites** with age, location, coordinates and a scientific note on dating, finds and taxonomy
+- **8 species and lineages**, from *Homo erectus* to *Homo sapiens*, each with its own color
+- **6 migration waves** drawn step by step through dated sites
+- **A timeline shaped like a stratigraphic section**, non-linear, because most sites are younger than 100,000 years
+- **A map without modern borders** at continental zoom; OpenStreetMap appears when you zoom in on a site
+- **A page for every site**, with photographs and stone tools where available
+- Works on phones, with the keyboard, and explains itself when the API is down
 
-Deep Time Atlas lets you drag a timeline slider and watch archaeological sites and hypothesised migration routes of *Homo sapiens*, Neanderthals and Denisovans appear and fade on a map, with biological and genetic context in an information panel.
+![Site page](docs/site.jpg)
 
-It is a personal portfolio project that combines my interest in biology and anthropology with .NET engineering: a relational data model, a REST API, automated tests, CI, and a Blazor client with a custom Leaflet integration.
-
-## Planned features
-
-**MVP**
-
-- Interactive Leaflet map (pan and zoom)
-- Timeline slider from -300,000 to -10,000 years with a non-linear scale
-- Sites and routes fade in and out according to their date ranges
-- Information panel with species, context and sources for each record
-- Filtering by species
-
-**Later**
-
-- Paleo-environment layer (land and sea level, ice sheets) synchronised with the timeline
-- Ancient DNA samples with a haplogroup filter
-- Switching between competing scientific hypotheses
-
-## Tech stack (planned)
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Client | C# / Blazor WebAssembly, Leaflet.js via a custom JS interop module |
-| API | ASP.NET Core Web API, Swagger |
-| Data access | Entity Framework Core |
-| Database | PostgreSQL or SQL Server (to be decided) |
-| Tests | xUnit |
-| CI/CD | GitHub Actions |
-
-## Planned architecture
+| Client | Blazor WebAssembly (.NET 10), Leaflet through JS interop |
+| API | ASP.NET Core Web API (.NET 10), OpenAPI with Scalar |
+| Data | Entity Framework Core, PostgreSQL 16 in Docker |
+| Basemap | Natural Earth land outlines, OpenStreetMap tiles |
 
 ```
 DeepTimeAtlas/
-├── src/
-│   ├── Atlas.Domain/    # entities, enums, DateRange
-│   ├── Atlas.Api/       # ASP.NET Core Web API, EF Core, Swagger
-│   ├── Atlas.Shared/    # DTOs and contracts shared by API and client
-│   └── Atlas.Client/    # Blazor WASM + JS module for Leaflet
-├── tests/Atlas.Tests/   # xUnit tests
-├── data/                # seed JSON + JSON Schema
-├── docker-compose.yml   # local database
-└── .github/workflows/   # build, test, deploy
+├── Atlas.Api/       # API, EF Core migrations, seeder
+│   └── data/        # sites, species and artifacts as JSON
+├── Atlas.Client/    # Blazor client; the map lives in wwwroot/map.js
+├── Atlas.Domain/    # entities
+├── Atlas.Shared/    # reserved for shared contracts
+└── docker-compose.yml
 ```
 
-**Data model (planned)**
+## Run it locally
 
-- `Species` 1 — N `Site`
-- `Site` N — N `Source`
-- `Route` 1 — N `RouteSegment` (ordered points, each with a date range)
-- `Route` N — N `Source`
-- `DateRange`: from, to, uncertainty; `Confidence` as an enum
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer, Docker and the EF Core tools (`dotnet tool install --global dotnet-ef`). The commands are for PowerShell.
+
+1. Choose a database password: copy `.env.example` to `.env` and fill in `POSTGRES_PASSWORD`.
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Start PostgreSQL.
+
+   ```powershell
+   docker compose up -d
+   ```
+
+3. Give the API the same password. It is stored in .NET user secrets, outside the repository.
+
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=atlas_db;Username=postgres;Password=YOUR_PASSWORD" --project Atlas.Api
+   ```
+
+4. Create the tables. The API fills them from `Atlas.Api/data` when it starts.
+
+   ```powershell
+   dotnet ef database update --project Atlas.Api
+   ```
+
+5. Trust the local HTTPS certificate, once per computer.
+
+   ```powershell
+   dotnet dev-certs https --trust
+   ```
+
+6. Start the API and the client in two terminals.
+
+   ```powershell
+   dotnet run --project Atlas.Api --launch-profile https
+   ```
+
+   ```powershell
+   dotnet run --project Atlas.Client --launch-profile https
+   ```
+
+Open <https://localhost:7007>. The API reference is at <https://localhost:7239/scalar/v1>.
+
+In Visual Studio, set both `Atlas.Api` and `Atlas.Client` as startup projects instead of step 6.
+
+## API
+
+The API is read-only. Data changes go through the JSON files.
+
+| Request | Returns |
+|---|---|
+| `GET /api/sites` | All sites |
+| `GET /api/sites/{id}` | One site with its artifacts |
+| `GET /api/species` | Species and their colors |
+| `GET /api/artifacts` | All artifacts |
 
 ## Design decisions
 
-- **DTOs instead of entities** in API responses, so internal structure is not exposed and over-posting is avoided.
-- **Non-linear timeline.** Most data sits in the last ~100,000 years, so a linear 290,000-year slider would be unusable.
-- **Date ranges, not single dates.** A date like "45,000 ± 3,000" is an interval, and fading is computed from the interval.
-- **Batched JS interop.** Data is passed to JavaScript once and filtered by time on the JS side, instead of calling interop on every slider tick.
-- **Data as code.** Records are validated against a JSON Schema in CI: no source or no date range means the record is rejected.
+- **Data as code.** Sites live in `sites.json` with stable Ids. The seeder adds new sites, updates existing ones and rejects duplicate Ids or unknown species.
+- **One interop call for the data.** The client passes all sites to JavaScript once; moving the slider sends only the current age.
+- **Date ranges, not single dates.** A site appears at the start of its range and begins to fade after its end.
+- **Depth is age.** The oldest layer of the timeline is at the bottom, as in an excavation. The layer patterns are decorative.
 
-## Data and scientific notes
+## Scientific notes
 
-- Migration routes are **scientific hypotheses, not established facts**. Every record is meant to carry a source, a date range and a confidence level.
-- Planned data sources include published literature and the Allen Ancient DNA Resource (AADR), a freely available curated collection of ancient human genome-wide data. Ancient DNA coverage for the project's time window is limited, so DNA features come after the core map.
-- Dates and routes are simplified for visualisation. Check the cited sources for details.
+- Migration routes and species ranges are **simplified hypotheses, not established facts**. Routes run through dated sites along plausible corridors.
+- Dates are approximate and some are disputed. The note on each site page says so where it matters.
+- The data has no structured source list yet, so check the literature before citing anything from here.
 
-## Roadmap
+## Images
 
-- [ ] **Phase 0:** repository, solution, local database, CI skeleton, first 15 sites with sources
-- [ ] **Phase 1:** domain model, migrations, API with filtering by species and time, Swagger, unit tests
-- [ ] **Phase 2:** map, slider, fading by date range, information panel, deployment of the client
-- [ ] **Phase 3:** routes with sources, data validation in CI, hypothesis switcher
-- [ ] **Phase 4 (optional):** paleo-environment layer, ancient DNA samples, haplogroup filter
+Photographs are linked from their original hosts and belong to their authors. Those from Wikimedia Commons link to the file page with the author and license. More than half of the photographs still come from other sites whose licenses have not been checked. They have to be replaced or cleared before a public release.
 
-## Getting started
+## Not done yet
 
-Setup instructions will be added once the first runnable version exists.
+- Public deployment
+- Automated tests and CI
+- Filtering by species and search
+- A source list for every site
+- Openly licensed photographs for all sites
 
 ## Author
 
-Vladimir Kisarov, Prague. [GitHub](https://github.com/gnommag228) · [LinkedIn](https://www.linkedin.com/in/vladimir-kisarov-a21695373)
-
-## License
-
-To be decided.
+Vladimir Kisarov, Prague. [GitHub](https://github.com/vkisssss) · [LinkedIn](https://www.linkedin.com/in/vladimir-kisarov-a21695373)
