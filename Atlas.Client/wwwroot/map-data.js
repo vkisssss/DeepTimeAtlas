@@ -404,5 +404,19 @@
         }
     ];
 
-    window.atlasData = { waves, ranges };
+    // First settled and farming communities (site Ids from sites.json). Their markers never fade.
+    const settledSiteIds = [
+        138, // Fertile Crescent
+        139, // Yangtze & Yellow River Basins
+        140, // New Guinea Highlands (Kuk Swamp)
+        149, // Hemudu
+        150, // Tell Brak
+        151  // Catalhoyuk
+    ];
+
+    // Last position of the timeline slider (see Milestones in Home.razor).
+    // Younger sites, such as Mesoamerica (Id 157, from 3.5 ka), appear at this mark.
+    const timelineEndMa = 0.004;
+
+    window.atlasData = { waves, ranges, settledSiteIds, timelineEndMa };
 })();

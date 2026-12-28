@@ -28,11 +28,13 @@ Interactive web atlas of human evolution, prehistoric migrations, and early civi
 - `window.atlasState = { map, routeItems, siteItems, rangeItems, overlays }` — global runtime state.
 
 ### Timeline & Visual Semantics
-- **Time unit:** `Ma` (millions of years ago). Larger number = older (`1.95 Ma` -> `0.00 Ma`).
+- **Time unit:** `Ma` (millions of years ago). Larger number = older. The slider runs from `2.00 Ma` to `0.004 Ma` (4,000 years ago).
 - **Site markers (`siteItems`) — appear, fade, then leave the map:**
   - Each site computes `{ startMa, endMa }` via `parseAgeRangeMa(site.age)` unless numeric `site.appearMa` / `site.endMa` are explicitly provided.
-  - Marker appears when `currentMa <= item.appearMa` and is **removed** once `currentMa <= getSiteRemovalMa(item.endMa)` (`endMa * 0.6 - 0.002`), so older sites linger longer and the latest civilizations stay visible at `0 Ma`.
+  - Marker appears when `currentMa <= item.appearMa` and is **removed** once `currentMa <= getSiteRemovalMa(item.endMa)` (`endMa * 0.6 - 0.002`), so older sites linger longer and the latest civilizations stay visible until the timeline ends at `0.004 Ma`.
   - Older sites **fade** via `marker.setOpacity(opacity)` from `1.0` down to `0.35` between `item.endMa` and the removal time.
+  - Sites younger than `window.atlasData.timelineEndMa` (`0.004`) appear at the last slider mark. Keep it equal to the last milestone in `Home.razor`.
+  - Exception: sites listed in `window.atlasData.settledSiteIds` (first settled communities) never fade or leave the map.
 - **Migration routes (`routeItems`):**
   - Routes grow progressively between `startMa` and `endMa` via `getInterpolatedCoords`.
   - Routes are drawn at `opacity: 0.9`, `weight: 3` while growing, then fade and leave the map at `getSiteRemovalMa(endMa)`, like the markers.
@@ -56,10 +58,10 @@ Do not rename or strip these classes or fallback chains when editing `map.js` or
 1. **`parseAgeRangeMa` substring trap:** `str.includes('ma')` matches normal English words like `estimated`, `approximately`, `remains`, `human`, `maximum`, `roman`, silently treating `ka` or years as **`Ma`** (`5.5` becomes `5.5 Ma` instead of `0.0055 Ma`). Fix with word boundaries (`/\bma\b/` / `/\bmillion\b/`, `/\bka\b/` / `/\bthousand\b/`) or, better, add explicit numeric `AgeStartMa` / `AgeEndMa` fields on the backend/DTO.
 2. **Antimeridian (`±180°`) mismatch:** The Beringia route uses shifted longitudes `> 180°` (`145` -> `185` -> `286.8`) so Leaflet draws east across the Bering Strait instead of backward across Eurasia. American site markers (`Longitude` in `-180..0`, e.g., Monte Verde `-73.2`, Peru `-77.52`, Mexico `-98.84`) render on a different world copy than the route polyline unless handled (e.g., `worldCopyJump`, duplicated/shifted markers, or splitting/normalizing longitudes).
 3. **`L.polylineDecorator` 1.6.0 behavior:** `setPaths()` breaks arrowhead orientation when transitioning from empty coords. Keep destroying & recreating the decorator on change — and if slider drag feels laggy, guard with `lastProgress` so it only rebuilds when `progress` actually changes.
-4. **Marker fade scale:** The fade span is proportional to site age (see `getSiteRemovalMa`). Do not go back to a fixed span such as `0.15 Ma`: Holocene pins would barely change near `0 Ma`.
+4. **Marker fade scale:** The fade span is proportional to site age (see `getSiteRemovalMa`). Do not go back to a fixed span such as `0.15 Ma`: Holocene pins would barely change near the end of the timeline.
 5. **`.atlas-pin` transition safety:** If adding CSS transitions for marker opacity/fade, never override Leaflet's `transform: translate3d(...)` positioning on `.leaflet-marker-icon`.
 6. **Browser refresh script:** do not add `<script src="/_framework/aspnetcore-browser-refresh.js"></script>` to `wwwroot/index.html`. It is dev-only, `dotnet watch` and Visual Studio inject it themselves, and a hardcoded tag causes a 404 everywhere else.
-7. **Slider vs. wave range:** Verify the Blazor timeline slider max/min covers `1.95 Ma` down to `0.00 Ma` (and `initialMa = 0.80` matches intended landing state).
+7. **Slider vs. wave range:** Verify the Blazor timeline slider max/min covers `1.95 Ma` down to `0.004 Ma` (and `initialMa = 0.80` matches intended landing state).
 
 ## Archaeological Seed Data Conventions
 - **ID range:** `Id: 1` through `Id: 162` (`Ancient Egypt`) are populated. **Next free ID: `163`.** Never renumber or silently alter existing IDs `1..162`.

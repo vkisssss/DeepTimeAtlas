@@ -160,7 +160,7 @@
         new(0.07,  "70 ka",  "70,000",      "years ago",     "Late Pleistocene"),
         new(0.012, "12 ka",  "12,000",      "years ago",     "End of Ice Age"),
         new(0.006, "6 ka",   "4,000 BCE",   "6,000 yrs ago", "Chalcolithic Era"),
-        new(0.0,   "Now",    "Present",     "today",         "Early Civilizations to Present")
+        new(0.004, "4 ka",   "2,000 BCE",   "4,000 yrs ago", "First Settled Societies & Early Civilizations")
     };
 
     // Static so the position survives navigating to a site page and back.
@@ -266,15 +266,8 @@
         // The Holocene needs finer rounding than the 1,000-year step used for older dates.
         int step = ma <= 0.010 ? 100 : 1000;
         int yearsAgo = (int)Math.Round(ma * 1_000_000 / step) * step;
-        if (yearsAgo == 0)
-            return "Present day";
-
         if (yearsAgo <= 10_000)
-        {
-            int calendarYear = 2000 - yearsAgo;
-            string era = calendarYear > 0 ? $"{calendarYear} CE" : $"{Math.Max(1, -calendarYear):N0} BCE";
-            return $"{era} ({yearsAgo:N0} years ago)";
-        }
+            return $"{yearsAgo - 2000:N0} BCE ({yearsAgo:N0} years ago)";
 
         return $"{yearsAgo:N0} years ago";
     }

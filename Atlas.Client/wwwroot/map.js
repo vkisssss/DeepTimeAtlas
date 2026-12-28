@@ -191,8 +191,9 @@ function initSiteMarkers(map, sites) {
         const range = parseAgeRangeMa(site.age);
         window.atlasState.siteItems.push({
             marker,
-            appearMa: typeof site.appearMa === 'number' ? site.appearMa : range.startMa,
-            endMa: typeof site.endMa === 'number' ? site.endMa : range.endMa
+            appearMa: Math.max(typeof site.appearMa === 'number' ? site.appearMa : range.startMa, window.atlasData.timelineEndMa),
+            endMa: typeof site.endMa === 'number' ? site.endMa : range.endMa,
+            staysBright: window.atlasData.settledSiteIds.includes(site.id)
         });
     });
 }
@@ -285,7 +286,7 @@ function toClockwise(ring) {
 
 // The time a marker lingers scales with its age, so a 1.5 Ma site stays for hundreds of
 // thousands of years and a 12 ka site for a few thousand. The extra 2,000 years keep the
-// latest civilizations (endMa up to ~3.3 ka) on the map at the present day.
+// latest civilizations (endMa up to ~3.3 ka) on the map until the timeline ends at 4 ka.
 function getSiteRemovalMa(endMa) {
     return endMa * 0.6 - 0.002;
 }
@@ -296,7 +297,8 @@ window.updateTimeline = (currentMa) => {
 
     // 1. Markers: appear at appearMa, fade once their period ends, then leave the map.
     window.atlasState.siteItems.forEach(item => {
-        const removeMa = getSiteRemovalMa(item.endMa);
+        // The first settled sites stay at full brightness until the end of the timeline.
+        const removeMa = item.staysBright ? -Infinity : getSiteRemovalMa(item.endMa);
         const shouldShow = currentMa <= item.appearMa && currentMa > removeMa;
         const onMap = map.hasLayer(item.marker);
 
@@ -308,7 +310,7 @@ window.updateTimeline = (currentMa) => {
 
         if (shouldShow) {
             let opacity = 1.0;
-            if (currentMa < item.endMa) {
+            if (!item.staysBright && currentMa < item.endMa) {
                 const fade = (item.endMa - currentMa) / (item.endMa - removeMa);
                 opacity = 1.0 - fade * 0.65;
             }
