@@ -61,13 +61,20 @@ namespace Atlas.Api.Services
                             $"Site '{unknownSpecies.Name}' references unknown SpeciesId {unknownSpecies.SpeciesId}.");
                     }
 
-                    var existingSites = await context.Site.ToListAsync();
-                    var existingSiteNames = existingSites.Select(s => s.Name).ToList();
+                    var duplicateId = siteDtos.GroupBy(s => s.Id).FirstOrDefault(g => g.Count() > 1);
+                    if (duplicateId != null)
+                    {
+                        throw new InvalidOperationException($"sites.json contains duplicate Id {duplicateId.Key}.");
+                    }
 
-                    // Bring already seeded sites in line with the JSON. Names are not unique, so prefer the entry with the same age.
+                    var existingSites = await context.Site.ToListAsync();
+                    var existingSiteIds = existingSites.Select(s => s.Id).ToHashSet();
+
+                    // Bring already seeded sites in line with the JSON. Names are not unique, so prefer the entry with the same Id, then the same age.
                     foreach (var site in existingSites)
                     {
-                        var dto = siteDtos.FirstOrDefault(s => s.Name == site.Name && s.Age == site.Age)
+                        var dto = siteDtos.FirstOrDefault(s => s.Id == site.Id && s.Name == site.Name)
+                            ?? siteDtos.FirstOrDefault(s => s.Name == site.Name && s.Age == site.Age)
                             ?? siteDtos.FirstOrDefault(s => s.Name == site.Name);
 
                         if (dto != null)
@@ -78,10 +85,11 @@ namespace Atlas.Api.Services
                         }
                     }
 
-                    foreach (var dto in siteDtos.Where(s => !existingSiteNames.Contains(s.Name)))
+                    foreach (var dto in siteDtos.Where(s => !existingSiteIds.Contains(s.Id)))
                     {
                         var site = new Site
                         {
+                            Id = dto.Id,
                             Name = dto.Name,
                             Location = dto.Location,
                             Age = dto.Age,
@@ -96,6 +104,10 @@ namespace Atlas.Api.Services
                     }
 
                     await context.SaveChangesAsync();
+
+                    // Explicit Ids do not advance the identity sequence.
+                    await context.Database.ExecuteSqlRawAsync(
+                        """SELECT setval(pg_get_serial_sequence('"Site"', 'Id'), (SELECT max("Id") FROM "Site"))""");
                 }
             }
 
@@ -156,6 +168,7 @@ namespace Atlas.Api.Services
 
     public class SiteJsonDto
     {
+        public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Location { get; set; } = string.Empty;
         public string Age { get; set; } = string.Empty;
