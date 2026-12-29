@@ -15,6 +15,7 @@ Drag the timeline down through the layers and the map goes back in time: archaeo
 - **A Play button** that runs through all 2 million years in about 35 seconds
 - **A species filter**: click species in the legend to show only their sites, ranges and routes
 - **Site search** by name or country; picking a result moves the map and, if needed, the timeline to that site
+- **Shareable addresses**: the age and the species filter are in the URL, for example `/?ma=0.43&species=5`
 - **A map without modern borders** at continental zoom; OpenStreetMap appears when you zoom in on a site
 - **A page for every site**, with photographs and stone tools where available
 - **Sources** with DOI links on the first 16 site pages; one publication can support several sites

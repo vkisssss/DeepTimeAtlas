@@ -381,6 +381,12 @@ window.focusSite = (siteId) => {
     item.pin();
 };
 
+// Keeps the state that Blazor stores in the history entry. A late call must not change the address of another page.
+window.replaceMapQuery = (query) => {
+    const mapPath = new URL(document.baseURI).pathname;
+    if (location.pathname === mapPath) history.replaceState(history.state, '', mapPath + query);
+};
+
 window.scrollToSearchOption = (optionId) => {
     document.getElementById(optionId)?.scrollIntoView({ block: 'nearest' });
 };

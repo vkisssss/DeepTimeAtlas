@@ -1,10 +1,13 @@
 ﻿@page "/"
 @using System.Globalization
 @using System.Text.Json
+@using System.Web
 @using Atlas.Client.Components
+@using Microsoft.AspNetCore.Components.Routing
 @implements IDisposable
 @inject HttpClient Http
 @inject IJSRuntime JS
+@inject NavigationManager Navigation
 
 <PageTitle>Human Evolution Atlas — Interactive Map</PageTitle>
 
@@ -128,14 +131,19 @@
         new(0.004, "4 ka",   "4,000",       "First settled societies and early civilizations")
     };
 
+    private const int DefaultSliderValue = 200;
     private int SliderMax => (Milestones.Length - 1) * 100;
     private int NearestMilestone => Math.Clamp((int)Math.Round(SliderValue / 100.0), 0, Milestones.Length - 1);
     // Static so the position survives navigating to a site page and back.
-    private static int SliderValue = 200;
+    private static int SliderValue = DefaultSliderValue;
     // Empty means every species is shown. Static for the same reason; map.js keeps its own copy.
     private static readonly HashSet<int> SelectedSpecies = new();
     private static readonly TimeSpan PlaybackStep = TimeSpan.FromMilliseconds(50);
+    // Browsers limit how often a page may change its address.
+    private static readonly TimeSpan UrlUpdateDelay = TimeSpan.FromMilliseconds(500);
     private CancellationTokenSource? playback;
+    private IDisposable? leavingHandler;
+    private bool urlUpdateQueued;
     private int visibleSites;
     private List<SiteSummaryDto> sites = new();
     private List<SpeciesDto> species = new();
@@ -151,8 +159,13 @@
     {
         int idx = Math.Clamp(sliderValue / 100, 0, Milestones.Length - 2);
         double fraction = (sliderValue - idx * 100) / 100.0;
-        return Milestones[idx].Ma + (Milestones[idx + 1].Ma - Milestones[idx].Ma) * fraction;
+        // Rounded, because 0.43000000000000005 would hide a site that appears at 0.43. Five decimals tell all positions apart.
+        return Math.Round(Milestones[idx].Ma + (Milestones[idx + 1].Ma - Milestones[idx].Ma) * fraction, 5);
     }
+
+    // The closest position, so ages outside the timeline end up at its nearest end.
+    private int SliderValueAt(double ma) =>
+        Enumerable.Range(0, SliderMax + 1).MinBy(value => Math.Abs(MaAt(value) - ma));
 
     private bool IsPlaying => playback is not null;
     private string PlayLabel => IsPlaying ? "Pause timeline" : "Play timeline";
@@ -163,6 +176,71 @@
         1 => "1 site at this age",
         _ => $"{visibleSites} sites at this age"
     };
+
+    protected override void OnInitialized()
+    {
+        ReadUrl();
+        // The address has to be current before the browser moves on, or Back would return to an older state.
+        leavingHandler = Navigation.RegisterLocationChangingHandler(async _ => await WriteUrlAsync());
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    // Reads "?ma=0.43&species=5,6". Without either parameter the current state stays.
+    private bool ReadUrl()
+    {
+        var query = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query);
+        if (query["ma"] is null && query["species"] is null) return false;
+
+        SliderValue = double.TryParse(query["ma"], NumberStyles.Float, CultureInfo.InvariantCulture, out var ma)
+            && double.IsFinite(ma)
+            ? SliderValueAt(ma)
+            : DefaultSliderValue;
+
+        SelectedSpecies.Clear();
+        foreach (var part in (query["species"] ?? "").Split(','))
+        {
+            if (int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) SelectedSpecies.Add(id);
+        }
+        return true;
+    }
+
+    // map.js replaces the current history entry, so moving the timeline does not fill the history.
+    private async Task WriteUrlAsync()
+    {
+        if (mapFailed) return; // map.js may be missing.
+
+        var query = "?ma=" + CurrentMa.ToString("0.#####", CultureInfo.InvariantCulture);
+        if (SelectedSpecies.Count > 0) query += "&species=" + string.Join(',', SelectedSpecies.Order());
+        await JS.InvokeVoidAsync("replaceMapQuery", query);
+    }
+
+    private async Task QueueUrlUpdateAsync()
+    {
+        if (urlUpdateQueued) return;
+        urlUpdateQueued = true;
+        await Task.Delay(UrlUpdateDelay);
+        urlUpdateQueued = false;
+        await WriteUrlAsync();
+    }
+
+    // Moves between two map addresses, which keep this page alive.
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        var path = Navigation.ToBaseRelativePath(e.Location).Split('?', '#')[0];
+        if (path != "") return;
+
+        StopPlayback();
+        if (ReadUrl())
+        {
+            await UpdateMapAsync();
+            await ApplySpeciesFilterAsync();
+        }
+        else
+        {
+            await WriteUrlAsync();
+        }
+        StateHasChanged();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -180,6 +258,7 @@
             sites = await Http.GetFromJsonAsync<List<SiteSummaryDto>>("api/sites") ?? new();
             species = await Http.GetFromJsonAsync<List<SpeciesDto>>("api/species") ?? new();
             species.Sort((a, b) => a.Id.CompareTo(b.Id));
+            SelectedSpecies.IntersectWith(species.Select(s => s.Id));
             loadFailed = false;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
@@ -189,8 +268,6 @@
             sites = new();
             species = new();
             loadFailed = true;
-            // The legend is gone too, so a filter could not be cleared.
-            SelectedSpecies.Clear();
         }
         finally
         {
@@ -225,6 +302,11 @@
             // Without sites the map still shows the migration routes.
             await JS.InvokeVoidAsync("loadMap", mapSites, CurrentMa);
             await ApplySpeciesFilterAsync();
+
+            // A first visit keeps the plain address.
+            var isPlainVisit = new Uri(Navigation.Uri).Query == ""
+                && SliderValue == DefaultSliderValue && SelectedSpecies.Count == 0;
+            if (!isPlainVisit) await WriteUrlAsync();
         }
         catch (JSException ex)
         {
@@ -238,6 +320,7 @@
 
     private async Task UpdateMapAsync()
     {
+        _ = QueueUrlUpdateAsync();
         if (mapFailed) return;
         visibleSites = await JS.InvokeAsync<int>("updateTimeline", CurrentMa);
     }
@@ -245,7 +328,8 @@
     private async Task ApplySpeciesFilterAsync()
     {
         if (mapFailed) return;
-        visibleSites = await JS.InvokeAsync<int>("setSpeciesFilter", SelectedSpecies);
+        // Without the legend a filter could not be cleared, so it waits until the species are loaded.
+        visibleSites = await JS.InvokeAsync<int>("setSpeciesFilter", loadFailed ? [] : SelectedSpecies);
     }
 
     private async Task ToggleSpeciesAsync(int speciesId)
@@ -255,12 +339,14 @@
             SelectedSpecies.Add(speciesId);
         }
         await ApplySpeciesFilterAsync();
+        _ = QueueUrlUpdateAsync();
     }
 
     private async Task ClearSpeciesAsync()
     {
         SelectedSpecies.Clear();
         await ApplySpeciesFilterAsync();
+        _ = QueueUrlUpdateAsync();
     }
 
     // Brings a search result into view, moving the timeline only when the site is not on the map at the current age.
@@ -271,6 +357,7 @@
         if (SelectedSpecies.Count > 0 && SelectedSpecies.Add(site.SpeciesId))
         {
             await ApplySpeciesFilterAsync();
+            _ = QueueUrlUpdateAsync();
         }
 
         var lifetime = await JS.InvokeAsync<SiteLifetime?>("getSiteLifetime", site.Id);
@@ -329,7 +416,12 @@
         current?.Cancel();
     }
 
-    public void Dispose() => StopPlayback();
+    public void Dispose()
+    {
+        StopPlayback();
+        leavingHandler?.Dispose();
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
 
     private async Task OnSliderInput(ChangeEventArgs e)
     {
