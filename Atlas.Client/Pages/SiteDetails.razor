@@ -119,6 +119,22 @@ else
                     }
                 </section>
             }
+
+            @if (site.Sources.Count > 0)
+            {
+                <section class="site-sources">
+                    <h2>Sources</h2>
+                    <ul>
+                        @foreach (var source in site.Sources)
+                        {
+                            <li>
+                                @source.Authors (@source.Year). @source.Title. @source.Publication.
+                                <a href="@GetSourceUrl(source)" target="_blank" rel="noopener noreferrer">@(source.Doi != null ? $"doi:{source.Doi}" : source.Url)</a>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
         </div>
     </article>
 }
@@ -199,6 +215,10 @@ else
         var nameIndex = parts[2] == "thumb" ? 5 : 4;
         return parts.Length > nameIndex ? $"https://commons.wikimedia.org/wiki/File:{parts[nameIndex]}" : null;
     }
+
+    private static string GetSourceUrl(SourceDto source) => source.Doi != null
+        ? "https://doi.org/" + Uri.EscapeDataString(source.Doi).Replace("%2F", "/")
+        : source.Url!;
 
     private static string GetImageSource(string imageUrl) => GetCommonsFilePage(imageUrl) ?? imageUrl;
 

@@ -13,6 +13,9 @@ public static class DtoProjections
     public static readonly Expression<Func<Artifact, ArtifactDto>> ToArtifact = a =>
         new ArtifactDto(a.Id, a.SiteId, a.Name, a.Industry, a.Material, a.Age, a.Description, a.ImageUrl);
 
+    public static readonly Expression<Func<Source, SourceDto>> ToSource = s =>
+        new SourceDto(s.Id, s.Authors, s.Year, s.Title, s.Publication, s.Doi, s.Url);
+
     public static readonly Expression<Func<Site, SiteSummaryDto>> ToSiteSummary = s =>
         new SiteSummaryDto(
             s.Id, s.Name, s.Location, s.Latitude, s.Longitude,
@@ -22,5 +25,6 @@ public static class DtoProjections
         new SiteDetailsDto(
             s.Id, s.Name, s.Location, s.Latitude, s.Longitude,
             s.Age, s.AgeStartMa, s.AgeEndMa, s.SpeciesId, s.ImageUrl, s.AlternativeTaxonomy,
-            s.Artifacts.AsQueryable().OrderBy(a => a.Id).Select(ToArtifact).ToList());
+            s.Artifacts.AsQueryable().OrderBy(a => a.Id).Select(ToArtifact).ToList(),
+            s.Sources.AsQueryable().OrderBy(x => x.Year).ThenBy(x => x.Authors).Select(ToSource).ToList());
 }

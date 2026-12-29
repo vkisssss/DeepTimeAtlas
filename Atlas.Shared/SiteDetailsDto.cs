@@ -13,4 +13,5 @@ public record SiteDetailsDto(
     int SpeciesId,
     string? ImageUrl,
     string? AlternativeTaxonomy,
-    IReadOnlyList<ArtifactDto> Artifacts);
+    IReadOnlyList<ArtifactDto> Artifacts,
+    IReadOnlyList<SourceDto> Sources);

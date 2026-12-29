@@ -17,6 +17,7 @@ Drag the timeline down through the layers and the map goes back in time: archaeo
 - **Site search** by name or country; picking a result moves the map and, if needed, the timeline to that site
 - **A map without modern borders** at continental zoom; OpenStreetMap appears when you zoom in on a site
 - **A page for every site**, with photographs and stone tools where available
+- **Sources** with DOI links on the first 16 site pages; one publication can support several sites
 - Works on phones, with the keyboard, and explains itself when the API is down
 
 ![Site page](docs/site.jpg)
@@ -33,7 +34,7 @@ Drag the timeline down through the layers and the map goes back in time: archaeo
 ```
 DeepTimeAtlas/
 ├── Atlas.Api/       # API, EF Core migrations, seeder
-│   └── data/        # sites, species and artifacts as JSON
+│   └── data/        # sites, species, artifacts and sources as JSON
 ├── Atlas.Client/    # Blazor client; the map lives in wwwroot/map.js
 ├── Atlas.Domain/    # entities
 ├── Atlas.Shared/    # DTOs shared by the API and the client
@@ -95,13 +96,14 @@ The API is read-only. Data changes go through the JSON files.
 | Request | Returns |
 |---|---|
 | `GET /api/sites` | All sites, without notes and artifacts |
-| `GET /api/sites/{id}` | One site with its note and artifacts |
+| `GET /api/sites/{id}` | One site with its note, artifacts and sources |
 | `GET /api/species` | Species and their colors |
 | `GET /api/artifacts` | All artifacts |
 
 ## Design decisions
 
 - **Data as code.** Sites live in `sites.json` with stable Ids. At startup the seeder adds new rows, updates existing ones by Id and rejects duplicate Ids, unknown species and invalid ages. It saves either everything or nothing.
+- **Sources as a many-to-many relation.** Publications live in `sources.json`, each with the Ids of the sites it supports. The seeder rejects malformed or repeated DOIs and unknown sites. Removing a site Id from a publication also removes the citation from the site page.
 - **One interop call for the data.** The client passes all sites to JavaScript once; moving the slider sends only the current age, and the species filter only the selected Ids.
 - **Date ranges as numbers.** Every site has `AgeStartMa` and `AgeEndMa` in millions of years ago, next to a readable text. It appears on the map at the start of its range and begins to fade after its end.
 - **DTOs instead of entities.** The API and the client share the contracts in `Atlas.Shared`, so the client does not depend on the database model, and queries read only the columns they return.
@@ -111,7 +113,7 @@ The API is read-only. Data changes go through the JSON files.
 
 - Migration routes and species ranges are **simplified hypotheses, not established facts**. Routes run through dated sites along plausible corridors.
 - Dates are approximate and some are disputed. The note on each site page says so where it matters.
-- The data has no structured source list yet, so check the literature before citing anything from here.
+- Only 16 of the 161 sites have a source list so far. Their citations and DOIs were checked against Crossref and PubMed. For the other sites, check the literature before citing anything from here.
 
 ## Images
 
@@ -121,7 +123,7 @@ Photographs are linked from their original hosts and belong to their authors. Th
 
 - Public deployment
 - Automated tests and CI
-- A source list for every site
+- Sources for the remaining 145 sites
 - Openly licensed photographs for all sites
 
 ## Author

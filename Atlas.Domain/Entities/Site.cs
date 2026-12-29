@@ -18,5 +18,6 @@
         public string? AlternativeTaxonomy { get; set; }
 
         public List<Artifact> Artifacts { get; set; } = new();
+        public List<Source> Sources { get; set; } = new();
     }
 }

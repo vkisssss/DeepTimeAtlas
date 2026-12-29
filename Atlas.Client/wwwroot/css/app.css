@@ -822,7 +822,8 @@ h1:focus {
     }
 
 .site-body h2,
-.site-finds h2 {
+.site-finds h2,
+.site-sources h2 {
     margin: 0 0 18px;
     font-size: 26px;
 }
@@ -885,6 +886,36 @@ h1:focus {
 .find-name {
     grid-column: 2;
 }
+
+.site-sources {
+    padding: 44px 0 72px;
+    border-top: var(--rule);
+}
+
+    .site-sources ul {
+        max-width: 80ch;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        line-height: 1.5;
+    }
+
+    .site-sources li + li {
+        margin-top: 14px;
+    }
+
+    .site-sources a {
+        color: inherit;
+        font-weight: 600;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+        overflow-wrap: anywhere;
+    }
+
+        .site-sources a:hover {
+            background: var(--quaternary);
+            color: var(--ink);
+        }
 
 .site-message {
     padding: 64px 0;

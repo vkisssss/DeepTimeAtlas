@@ -33,6 +33,9 @@
     <Content Update="data\sites.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Update="data\sources.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Update="data\species.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
