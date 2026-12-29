@@ -10,7 +10,7 @@
       "Material": "Basalt and Volcanic Lava",
       "Age": "About 1.88 million ya.",
       "Description": "Simple river-cobble choppers, polyhedrons, and sharp unretouched flakes used for carcass butchery.",
-      "ImageUrl":"https://upload.wikimedia.org/wikipedia/commons/8/87/Canto_tallado_2-Guelmim-Es_Semara.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      "ImageUrl": null
     },
     {
       "Id": 2,
@@ -19,7 +19,7 @@
       "Material": "Basalt",
       "Age": "About 1.6 - 1.4 million ya.",
       "Description": "Steep-edged core scrapers and heavy-duty stone tools representing a technological transition toward the Acheulean.",
-      "ImageUrl":"https://www.researchgate.net/profile/Deborah-Barsky-2/publication/322391172/figure/fig5/AS:668499320004630@1536394066749/Limestone-heavy-duty-scraper-morphotype-from-Barranco-Leon-Orce-Spain-Photos-by-J.jpg"
+      "ImageUrl": null
     }
   ]
 },

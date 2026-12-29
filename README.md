@@ -8,7 +8,7 @@ Drag the timeline down through the layers and the map goes back in time: archaeo
 
 ## What it does
 
-- **162 sites** with age, location, coordinates and a scientific note on dating, finds and taxonomy
+- **161 sites** with age, location, coordinates and a scientific note on dating, finds and taxonomy
 - **8 species and lineages**, from *Homo erectus* to *Homo sapiens*, each with its own color
 - **6 migration waves** drawn step by step through dated sites
 - **A timeline shaped like a stratigraphic section**, non-linear, because most sites are younger than 100,000 years

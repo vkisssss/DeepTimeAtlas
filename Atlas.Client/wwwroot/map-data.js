@@ -385,7 +385,7 @@
         {
             speciesId: 7,
             phases: [
-                { startMa: 0.260, endMa: 0.190, areas: [R.africaSouth, R.africaEast] }
+                { startMa: 0.260, endMa: 0.190, areas: [R.africaSouth] }
             ]
         },
         {

@@ -47,7 +47,7 @@
     "Age": "About 1.45 million ya.",
     "AgeStartMa": 1.45,
     "AgeEndMa": 1.45,
-    "SpeciesId": 3,
+    "SpeciesId": 1,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/modzho.jpg",
     "AlternativeTaxonomy": "Early Asian Homo erectus; direct descendant of the early Homo ergaster Out of Africa I dispersal."
   },
@@ -210,7 +210,7 @@
   {
     "Id": 17,
     "Name": "Happisburgh",
-    "Location": "England",
+    "Location": "United Kingdom",
     "Latitude": 52.827,
     "Longitude": 1.532,
     "Age": "About 900 thousand ya.",
@@ -446,7 +446,7 @@
     "Age": "About 325 - 600 thousand ya.",
     "AgeStartMa": 0.6,
     "AgeEndMa": 0.325,
-    "SpeciesId": 1,
+    "SpeciesId": 5,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/Sima-de-los-Huesos-5_.jpg",
     "AlternativeTaxonomy": "Site of Cranium 5 (\"Miguelón\") and remains of at least 28 hominin individuals from Sima de los Huesos (Sierra de Atapuerca, Burgos); traditionally classified as European Homo heidelbergensis, though cranial morphology and 2016 ancient nuclear DNA analyses place this population on the early Neanderthal lineage (early Homo neanderthalensis / pre-Neanderthal clade)."
   },
@@ -472,9 +472,9 @@
     "Age": "About 400-700 thousand ya.",
     "AgeStartMa": 0.7,
     "AgeEndMa": 0.4,
-    "SpeciesId": 1,
+    "SpeciesId": 2,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/Saldanha11111.jpg",
-    "AlternativeTaxonomy": "Site of the Saldanha cranium (Elandsfontein 1 / Hopefield skull, Western Cape); originally designated as Homo saldanensis, closely allied with Kabwe 1 (Homo rhodesiensis), and widely classified as African Homo heidelbergensis or Homo bodoensis."
+    "AlternativeTaxonomy": "Site of the Saldanha cranium (Elandsfontein 1 / Saldanha Man / Hopefield skull, Western Cape); originally designated as Homo saldanensis by Matthew Drennan (1955) and widely classified as African Homo heidelbergensis, Homo rhodesiensis or Homo bodoensis, showing close morphological affinities to the Kabwe 1 (Broken Hill, Id: 24) cranium with a massive supraorbital torus and thick cranial vault."
   },
   {
     "Id": 37,
@@ -485,7 +485,7 @@
     "Age": "About 195-233 thousand ya.",
     "AgeStartMa": 0.233,
     "AgeEndMa": 0.195,
-    "SpeciesId": 7,
+    "SpeciesId": 6,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/omo2.jpg",
     "AlternativeTaxonomy": "Site of the Omo II calvaria (Paul's Hominid Site / PHS, Kibish Formation, Lower Omo Valley); classified as early Homo sapiens, though noticeably more robust and archaic in cranial vault morphology than the contemporaneous Omo I cranium, leading some researchers to view it as transitional between African Homo heidelbergensis / Homo rhodesiensis and modern humans."
   },
@@ -633,19 +633,6 @@
     "AlternativeTaxonomy": "Site of Middle Stone Age early Homo sapiens remains (isolated human teeth) and landmark evidence of early modern human symbolic behavior (Still Bay industry, Southern Cape); renowned for cross-hatched engraved red ochre, a 73,000-year-old ochre drawing on a silcrete flake, perforated Nassarius kraussianus shell beads, and a 100,000-year-old ochre-processing workshop."
   },
   {
-    "Id": 49,
-    "Name": "Elandsfontein",
-    "Location": "South Africa",
-    "Latitude": -33.083,
-    "Longitude": 18.250,
-    "Age": "About 470 thousand ya.",
-    "AgeStartMa": 0.47,
-    "AgeEndMa": 0.47,
-    "SpeciesId": 2,
-    "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/Saldanha11111.jpg",
-    "AlternativeTaxonomy": "Site of the Saldanha 1 calvaria (Saldanha Man / Hopefield skull, Western Cape); originally designated as Homo saldanensis by Matthew Drennan (1955) and widely classified as Homo heidelbergensis or Homo rhodesiensis (archaic African Homo), showing close morphological affinities to the Kabwe 1 (Broken Hill) cranium with a massive supraorbital torus and thick cranial vault."
-  },
-  {
     "Id": 50,
     "Name": "Liang Bua",
     "Location": "Indonesia",
@@ -680,7 +667,7 @@
     "Age": "About 90-120 thousand ya.",
     "AgeStartMa": 0.12,
     "AgeEndMa": 0.09,
-    "SpeciesId": 5,
+    "SpeciesId": 6,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/skhul5_.jpg",
     "AlternativeTaxonomy": "Site of the Skhul V cranium and skeleton alongside remains of at least 10 individuals (Mugharet es-Skhul, Mount Carmel, excavated by Dorothy Garrod and Theodore McCown in 1931–1932); originally described as Palaeoanthropus palestinensis and classified as early anatomically modern Homo sapiens, combining a high cranial vault and distinct chin with a prominent supraorbital torus and facial prognathism, renowned for intentional burials including Skhul V buried with a wild boar mandible."
   },
@@ -693,7 +680,7 @@
     "Age": "About 90-115 thousand ya.",
     "AgeStartMa": 0.115,
     "AgeEndMa": 0.09,
-    "SpeciesId": 5,
+    "SpeciesId": 6,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/Qafzeh9-10.jpg",
     "AlternativeTaxonomy": "Site of early anatomically modern Homo sapiens remains representing at least 15 individuals (including the Qafzeh 6 cranium, the Qafzeh 9 and Qafzeh 10 double burial, and the Qafzeh 11 adolescent buried with red deer antlers, excavated at Jebel Qafzeh near Nazareth by René Neuville, Moshe Stekelis, and Bernard Vandermeersch); grouped with Skhul as the Levantine Skhul/Qafzeh hominins (early Homo sapiens, historically termed Proto-Cro-Magnons), notable for Mousterian tools, red ochre, and perforated Glycymeris shells."
   },
@@ -1644,7 +1631,7 @@
     "AgeStartMa": 0.0121,
     "AgeEndMa": 0.0112,
     "SpeciesId": 6,
-    "ImageUrl": "http://www.lithiccastinglab.com/gallery-pages/mesasitepointhand70.jpg",
+    "ImageUrl": "",
     "AlternativeTaxonomy": "Classic Northern Paleoindian open-air hunting lookout (type site of the Mesa Complex; AHRS #KIR-102) perched atop a flat-topped mesa-like ridge rising ~55 m (180 ft) above the Iteriak Creek valley in the northern foothills of the Endicott Mountains (Brooks Range, North Slope, Arctic Alaska; ~240 km / 150 miles above the Arctic Circle, ~9.7 km south of the Ivotuk airstrip). Offering an unobstructed 360-degree view of the surrounding tundra, it was discovered in 1978 by Bureau of Land Management (BLM) archaeologists Michael Kunz and Dale Slaughter, tested in 1979-1980, and excavated systematically from 1991 to 1999 (13 field seasons over 22 years; Kunz & Reanier, 1994, Science; 1995, Arctic Anthropology; monograph: Kunz, Bever & Adkins, 2003, BLM-Alaska Open File Report 86). No hominin skeletal remains were recovered; attribution to Homo sapiens rests entirely on archaeological context. Excavations uncovered 40 hearths, 864 formal and incidental artifacts (including 154 complete and fragmentary lanceolate projectile points), and 120,602 waste flakes across 202.5 excavation units. Of 44 AMS radiocarbon dates on hearth charcoal, all but three cluster tightly between 10,300 and 9,700 uncalibrated 14C BP (~11.2-12.1 ka cal BP; e.g., Beta-142262: 10,120 ± 50 BP, ~11.4-12.0 ka cal BP; Beta-52606: 10,060 ± 70 BP, ~11.3-12.0 ka cal BP; Beta-55285: 10,000 ± 80 BP, ~11.2-11.8 ka cal BP), placing the main intensive occupation squarely in the Younger Dryas-to-Early Holocene transition. Two widely cited older outlier dates came from a single hearth in Locality B—11,660 ± 80 14C BP (Beta-55286, ~13.3-13.7 ka cal BP) and 11,190 ± 70 14C BP (Beta-57429)—roughly 1,000-1,500 radiocarbon years older than the main cluster. Crucially, popular and even some secondary summaries confuse uncalibrated 14C BP figures (quoting '11,700 years' or mislabeling 10,300-9,700 as cal BP) with calibrated calendar ages. Mesa's robust, Agate Basin-like lanceolate points (occasionally showing minor basal thinning/fluting) contrast sharply with the microblade-bearing Denali complex and earlier Nenana complex, sparking debate over whether Mesa represents a northward 'reflux' of Great Plains Paleoindian hunters into Alaska or an indigenous northern Beringian tradition (linked to Sluiceway and related Northern Paleoindian complexes). Because the site is shallow and effectively lacks vertical stratification, a separate wedge-shaped core microblade assemblage mixed on the surface fueled conflict until technological, raw-material, and spatial analyses (Bever, 2008/2013, Journal of Field Archaeology) argued the microblades represent a distinct, separate Holocene component rather than part of the Mesa Paleoindian toolkit."
   },
   {
@@ -1839,7 +1826,7 @@
     "AgeStartMa": 0.0138,
     "AgeEndMa": 0.013,
     "SpeciesId": 6,
-    "ImageUrl": "http://lithiccastinglab.com/images/moosecreekchindadnlrg.jpg",
+    "ImageUrl": "",
     "AlternativeTaxonomy": "Early Beringian Upper Paleolithic / Paleoindian lithic complex centered in the Nenana River valley of interior Alaska (key sites: Dry Creek Component I, Walker Road, Moose Creek, Owl Ridge). No hominin skeletal remains are directly linked to the complex; attribution to Homo sapiens rests on archaeological context. Dated roughly between ~11.8–11.1 ka uncalibrated 14C BP (~13.8–13.0 ka cal BP), Nenana is defined by small, thin teardrop- and triangular-shaped bifacial Chindadn projectile points, blades, end scrapers, and gravers—notably lacking the wedge-shaped microblade cores diagnostic of the slightly younger Denali complex and the slightly older Swan Point (Id: 117). Because Nenana predates or overlaps the earliest North American Clovis (Blackwater Draw, Id: 122; Anzick-1, Id: 120), it is frequently cited as a northern precursor or parallel tradition to Clovis, though archaeologists debate whether the lack of microblades reflects a distinct cultural migration or simply seasonal/functional site differences."
   },
   {
@@ -1885,14 +1872,14 @@
     "Id": 145,
     "Name": "Agate Basin Site (48NO201 / Agate Basin Horizon)",
     "Location": "United States",
-    "Latitude": 44.13,
-    "Longitude": -104.22,
+    "Latitude": 43.30,
+    "Longitude": -104.11,
     "Age": "About 11.3-12.5 thousand ya.",
     "AgeStartMa": 0.0125,
     "AgeEndMa": 0.0113,
     "SpeciesId": 6,
     "ImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTj4e1dqo5AIKMNlQ_k0Xuj2SGqrwH0PrWnnShQRKZlOBgJWF3XVFPDsg&s=10",
-    "AlternativeTaxonomy": "Stratified Paleoindian bison-kill and campsite complex in Moss Agate Arroyo (Niobrara County, eastern Wyoming, USA; 48NO201), excavated from the 1940s–1960s (Frank H. H. Roberts Jr., William Bass) and systematically re-investigated in 1975–1980 by George C. Frison and Dennis J. Stanford. No hominin skeletal remains were recovered; attribution to Homo sapiens rests on archaeological context. The diagnostic Agate Basin horizon (~10.0–10.5 ka uncalibrated 14C BP / ~11.3–12.5 ka cal BP) lies stratigraphically above Folsom and below Hell Gap, featuring long, slender, unfluted lanceolate projectile points with ground edges and convex/straight bases, alongside mass-kill bonebeds of extinct Bison antiquus. Bridges the transition from Clovis/Folsom (Blackwater Draw, Id: 122; Anzick-1, Id: 120) to later Plains Plano traditions."
+    "AlternativeTaxonomy": "Stratified Paleoindian bison-kill and campsite complex in Moss Agate Arroyo (Niobrara County, eastern Wyoming, USA; 48NO201; its exact location is not published, so the coordinates here are approximate), excavated from the 1940s–1960s (Frank H. H. Roberts Jr., William Bass) and systematically re-investigated in 1975–1980 by George C. Frison and Dennis J. Stanford. No hominin skeletal remains were recovered; attribution to Homo sapiens rests on archaeological context. The diagnostic Agate Basin horizon (~10.0–10.5 ka uncalibrated 14C BP / ~11.3–12.5 ka cal BP) lies stratigraphically above Folsom and below Hell Gap, featuring long, slender, unfluted lanceolate projectile points with ground edges and convex/straight bases, alongside mass-kill bonebeds of extinct Bison antiquus. Bridges the transition from Clovis/Folsom (Blackwater Draw, Id: 122; Anzick-1, Id: 120) to later Plains Plano traditions."
   },
   {
     "Id": 146,

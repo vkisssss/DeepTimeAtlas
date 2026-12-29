@@ -11,7 +11,7 @@
 @if (notFound)
 {
     <div class="site-wrap site-message">
-        <h1>Site not found</h1>
+        <h1 tabindex="-1" @ref="heading">Site not found</h1>
         <p>There is no archaeological site with Id @Id in the atlas.</p>
         <button class="atlas-button" @onclick="GoBack">Back to the map</button>
     </div>
@@ -19,7 +19,7 @@
 else if (loadFailed)
 {
     <div class="site-wrap site-message" role="alert">
-        <h1>Site could not be loaded</h1>
+        <h1 tabindex="-1" @ref="heading">Site could not be loaded</h1>
         <p>The server is unavailable. Please try again in a moment.</p>
         <button class="atlas-button" @onclick="LoadSiteAsync">Try again</button>
     </div>
@@ -38,7 +38,7 @@ else
         <header class="site-head">
             <div class="site-wrap">
                 <a href="/" class="atlas-link">Back to the map</a>
-                <h1 class="site-title @(site.Name.Length > 32 ? "site-title-long" : "")">@site.Name</h1>
+                <h1 tabindex="-1" @ref="heading" class="site-title @(site.Name.Length > 32 ? "site-title-long" : "")">@site.Name</h1>
             </div>
         </header>
 
@@ -133,6 +133,8 @@ else
     private bool imageFailed;
 
     private int? requestedId;
+    private ElementReference heading;
+    private bool focusHeading;
 
     // Links between sites keep this component alive and only change the Id.
     protected override Task OnParametersSetAsync() => requestedId == Id ? Task.CompletedTask : LoadSiteAsync();
@@ -164,6 +166,15 @@ else
             Console.WriteLine($"Failed to load site {id}: {ex.Message}");
             if (id == requestedId) loadFailed = true;
         }
+        focusHeading = id == requestedId;
+    }
+
+    // FocusOnNavigate looks for the heading before the site is loaded, so the page moves the focus itself.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusHeading) return;
+        focusHeading = false;
+        await heading.FocusAsync(preventScroll: true);
     }
 
     private void GoBack()

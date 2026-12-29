@@ -25,8 +25,9 @@ window.loadMap = (sites, initialMa = 0.80) => {
     const map = L.map('map', {
         minZoom: 2,
         zoomControl: true,
-        // Nothing is drawn past the poles. Longitude stays free, because the world repeats.
-        maxBounds: [[-85, -100000], [85, 100000]],
+        // One turn of the globe that holds every pin: from the Atlantic east to the Americas (see initSiteMarkers).
+        // Pins and routes are drawn once, so other copies of the world would be empty.
+        maxBounds: [[-85, -40], [85, 340]],
         maxBoundsViscosity: 1
     }).setView(center, zoom);
 
