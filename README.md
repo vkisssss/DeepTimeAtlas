@@ -62,7 +62,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer, Dock
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=atlas_db;Username=postgres;Password=YOUR_PASSWORD" --project Atlas.Api
    ```
 
-4. Create the tables. The API fills them from `Atlas.Api/data` when it starts.
+4. Create the tables. The API fills them from `Atlas.Api/data` when it starts, and stops with an error if it cannot.
 
    ```powershell
    dotnet ef database update --project Atlas.Api
@@ -101,7 +101,7 @@ The API is read-only. Data changes go through the JSON files.
 
 ## Design decisions
 
-- **Data as code.** Sites live in `sites.json` with stable Ids. The seeder adds new sites, updates existing ones and rejects duplicate Ids, unknown species and invalid ages.
+- **Data as code.** Sites live in `sites.json` with stable Ids. At startup the seeder adds new rows, updates existing ones by Id and rejects duplicate Ids, unknown species and invalid ages. It saves either everything or nothing.
 - **One interop call for the data.** The client passes all sites to JavaScript once; moving the slider sends only the current age, and the species filter only the selected Ids.
 - **Date ranges as numbers.** Every site has `AgeStartMa` and `AgeEndMa` in millions of years ago, next to a readable text. It appears on the map at the start of its range and begins to fade after its end.
 - **DTOs instead of entities.** The API and the client share the contracts in `Atlas.Shared`, so the client does not depend on the database model, and queries read only the columns they return.

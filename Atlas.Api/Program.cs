@@ -36,7 +36,8 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred during automatic database seeding.");
+        logger.LogCritical(ex, "Database seeding failed, so the API does not start.");
+        throw;
     }
 }
 
@@ -53,7 +54,6 @@ app.MapGet("/", async context =>
 
 app.UseHttpsRedirection();
 app.UseCors();
-app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

@@ -1,9 +1,10 @@
 [
 
 {
-  "SiteName": "Koobi Fora",
+  "SiteId": 1,
   "Artifacts": [
     {
+      "Id": 1,
       "Name": "KBS Oldowan Choppers & Flakes",
       "Industry": "Oldowan (Mode 1)",
       "Material": "Basalt and Volcanic Lava",
@@ -12,6 +13,7 @@
       "ImageUrl":"https://upload.wikimedia.org/wikipedia/commons/8/87/Canto_tallado_2-Guelmim-Es_Semara.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
     },
     {
+      "Id": 2,
       "Name": "Karari Industry Core Scrapers",
       "Industry": "Developed Oldowan",
       "Material": "Basalt",
@@ -22,9 +24,10 @@
   ]
 },
   {
-    "SiteName": "Ubeidiya",
+    "SiteId": 2,
     "Artifacts": [
       {
+        "Id": 3,
         "Name": "Ubeidiya Bifacial Handaxes & Picks",
         "Industry": "Early Acheulean (Mode 2)",
         "Material": "Basalt and Flint",
@@ -33,6 +36,7 @@
         "ImageUrl": null
       },
       {
+        "Id": 4,
         "Name": "Limestone Spheroids",
         "Industry": "Early Acheulean (Mode 2)",
         "Material": "Limestone",
@@ -43,9 +47,10 @@
     ]
   },
   {
-    "SiteName": "Dmanisi",
+    "SiteId": 3,
     "Artifacts": [
       {
+        "Id": 5,
         "Name": "Dmanisi Pebble Choppers & Flakes",
         "Industry": "Oldowan / Mode 1",
         "Material": "Local Basalt and Tuff",
@@ -56,13 +61,14 @@
     ]
   },
   {
-    "SiteName": "Mojokerto",
+    "SiteId": 4,
     "Artifacts": []
   },
   {
-    "SiteName": "Ternifine",
+    "SiteId": 5,
     "Artifacts": [
       {
+        "Id": 6,
         "Name": "Ternifine Acheulean Handaxes",
         "Industry": "Acheulean (Mode 2)",
         "Material": "Quartzite and Sandstone",
@@ -71,6 +77,7 @@
         "ImageUrl": null
       },
       {
+        "Id": 7,
         "Name": "Broad-Edged Cleavers",
         "Industry": "Acheulean (Mode 2)",
         "Material": "Quartzite and Limestone",
@@ -81,9 +88,10 @@
     ]
   },
   {
-    "SiteName": "Buia",
+    "SiteId": 6,
     "Artifacts": [
       {
+        "Id": 8,
         "Name": "Danakil Basin Acheulean & Mode 1 Tools",
         "Industry": "Acheulean (Mode 2) & Mode 1",
         "Material": "Basalt, Quartz, and Rhyolite",
@@ -94,9 +102,10 @@
     ]
   },
   {
-    "SiteName": "Bouri",
+    "SiteId": 7,
     "Artifacts": [
       {
+        "Id": 9,
         "Name": "Daka Member Early Acheulean Bifaces",
         "Industry": "Early Acheulean (Mode 2)",
         "Material": "Basalt and Obsidian",
@@ -107,13 +116,14 @@
     ]
   },
   {
-    "SiteName": "Mauer",
+    "SiteId": 8,
     "Artifacts": []
   },
   {
-    "SiteName": "Yunxian",
+    "SiteId": 9,
     "Artifacts": [
       {
+        "Id": 10,
         "Name": "Quyuanhekou Cobble Tools & Flakes",
         "Industry": "Mode 1 (Core-and-Flake)",
         "Material": "Quartz, Sandstone, and Igneous Cobbles",
@@ -124,9 +134,10 @@
     ]
   },
   {
-    "SiteName": "Lantian",
+    "SiteId": 10,
     "Artifacts": [
       {
+        "Id": 11,
         "Name": "Gongwangling Pebble Tools & Spheroids",
         "Industry": "Mode 1 (Pebble-Tool Industry)",
         "Material": "Quartzite and Vein Quartz",
@@ -137,9 +148,10 @@
     ]
   },
   {
-    "SiteName": "Peking Man (Zhoukoudian)",
+    "SiteId": 11,
     "Artifacts": [
       {
+        "Id": 12,
         "Name": "Bipolar Vein-Quartz Scrapers & Points",
         "Industry": "Mode 1 (Bipolar Core-and-Flake)",
         "Material": "Vein Quartz, Rock Crystal, and Sandstone",
@@ -148,6 +160,7 @@
         "ImageUrl": null
       },
       {
+        "Id": 13,
         "Name": "Ash Layers & Burned Bones",
         "Industry": "Pyrotechnology / Fire Use",
         "Material": "Charred Bone and Ash Deposits",
@@ -158,9 +171,10 @@
     ]
   },
   {
-    "SiteName": "Sangiran",
+    "SiteId": 12,
     "Artifacts": [
       {
+        "Id": 14,
         "Name": "Sangiran Flake Industry",
         "Industry": "Mode 1 (Small-Flake Industry)",
         "Material": "Chalcedony, Jasper, and Silicified Wood",
@@ -171,9 +185,10 @@
     ]
   },
   {
-    "SiteName": "Trinil",
+    "SiteId": 13,
     "Artifacts": [
       {
+        "Id": 15,
         "Name": "Trinil Engraved Pseudodon Shell",
         "Industry": "Shell Tool & Early Engraving",
         "Material": "Freshwater Mussel Shell (Pseudodon)",
@@ -184,9 +199,10 @@
     ]
   },
   {
-    "SiteName": "Olorgesailie",
+    "SiteId": 14,
     "Artifacts": [
       {
+        "Id": 16,
         "Name": "Olorgesailie Acheulean Handaxe Assemblage",
         "Industry": "Acheulean (Mode 2)",
         "Material": "Trachyte Lava and Basalt",
@@ -197,9 +213,10 @@
     ]
   },
   {
-    "SiteName": "Konso",
+    "SiteId": 15,
     "Artifacts": [
       {
+        "Id": 17,
         "Name": "Konso Early Acheulean Picks & Handaxes",
         "Industry": "Early Acheulean (Mode 2)",
         "Material": "Basalt and Quartz",
@@ -210,9 +227,10 @@
     ]
   },
   {
-    "SiteName": "Gran Dolina",
+    "SiteId": 16,
     "Artifacts": [
       {
+        "Id": 18,
         "Name": "TD6 Mode 1 Flakes & Denticulates",
         "Industry": "Mode 1 (Pre-Acheulean Core-and-Flake)",
         "Material": "Neogene Chert, Quartzite, and Sandstone",
@@ -223,9 +241,10 @@
     ]
   },
   {
-    "SiteName": "Happisburgh",
+    "SiteId": 17,
     "Artifacts": [
       {
+        "Id": 19,
         "Name": "Happisburgh Site 3 Flint Cores & Flakes",
         "Industry": "Mode 1 (Core-and-Flake)",
         "Material": "Flint",

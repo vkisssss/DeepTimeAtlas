@@ -1,211 +1,119 @@
-﻿using Atlas.Api.Data;
-using Atlas.Domain;
+using Atlas.Api.Data;
 using Atlas.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 namespace Atlas.Api.Services
 {
+    /// <summary>
+    /// Brings the database in line with the JSON files in the data folder. Rows are matched by Id.
+    /// Rows that are missing from the JSON are left alone.
+    /// </summary>
     public static class DbSeeder
     {
+        private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+
+        private record SiteArtifacts(int SiteId, List<Artifact> Artifacts);
+
         public static async Task SeedAsync(AtlasDbContext context, IWebHostEnvironment env)
         {
-            var options = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            };
+            var species = await ReadAsync<Species>(env, "species.json");
+            var sites = await ReadAsync<Site>(env, "sites.json");
+            var artifacts = Flatten(await ReadAsync<SiteArtifacts>(env, "artifacts.json"));
 
-            var speciesPath = GetFilePath(env, "species.json");
-            if (File.Exists(speciesPath))
-            {
-                var json = await File.ReadAllTextAsync(speciesPath);
-                var speciesList = JsonSerializer.Deserialize<List<Species>>(json, options);
-                if (speciesList != null && speciesList.Count > 0)
-                {
-                    var existingSpecies = await context.Species.ToDictionaryAsync(s => s.Id);
+            Validate(species, sites, artifacts);
 
-                    foreach (var species in speciesList)
-                    {
-                        if (existingSpecies.TryGetValue(species.Id, out var existing))
-                        {
-                            existing.ColorHex = species.ColorHex;
-                        }
-                        else
-                        {
-                            await context.Species.AddAsync(species);
-                        }
-                    }
+            await UpsertAsync(context, species, s => s.Id);
+            await UpsertAsync(context, sites, s => s.Id);
+            await UpsertAsync(context, artifacts, a => a.Id);
 
-                    await context.SaveChangesAsync();
-                }
-            }
-
-            var sitesPath = GetFilePath(env, "sites.json");
-            if (File.Exists(sitesPath))
-            {
-                var json = await File.ReadAllTextAsync(sitesPath);
-                var siteDtos = JsonSerializer.Deserialize<List<SiteJsonDto>>(json, options);
-
-                if (siteDtos != null && siteDtos.Count > 0)
-                {
-                    var speciesIds = await context.Species
-                        .Select(s => s.Id)
-                        .ToListAsync();
-
-                    var unknownSpecies = siteDtos.FirstOrDefault(s => !speciesIds.Contains(s.SpeciesId));
-                    if (unknownSpecies != null)
-                    {
-                        throw new InvalidOperationException(
-                            $"Site '{unknownSpecies.Name}' references unknown SpeciesId {unknownSpecies.SpeciesId}.");
-                    }
-
-                    var duplicateId = siteDtos.GroupBy(s => s.Id).FirstOrDefault(g => g.Count() > 1);
-                    if (duplicateId != null)
-                    {
-                        throw new InvalidOperationException($"sites.json contains duplicate Id {duplicateId.Key}.");
-                    }
-
-                    var invalidAge = siteDtos.FirstOrDefault(s => s.AgeEndMa <= 0 || s.AgeStartMa < s.AgeEndMa);
-                    if (invalidAge != null)
-                    {
-                        throw new InvalidOperationException(
-                            $"Site {invalidAge.Id} needs AgeStartMa >= AgeEndMa > 0, in millions of years ago.");
-                    }
-
-                    var existingSites = await context.Site.ToListAsync();
-                    var existingSiteIds = existingSites.Select(s => s.Id).ToHashSet();
-
-                    // Bring already seeded sites in line with the JSON. Names are not unique, so prefer the entry with the same Id, then the same age.
-                    foreach (var site in existingSites)
-                    {
-                        var dto = siteDtos.FirstOrDefault(s => s.Id == site.Id && s.Name == site.Name)
-                            ?? siteDtos.FirstOrDefault(s => s.Name == site.Name && s.Age == site.Age)
-                            ?? siteDtos.FirstOrDefault(s => s.Name == site.Name);
-
-                        if (dto != null)
-                        {
-                            site.Latitude = dto.Latitude;
-                            site.Longitude = dto.Longitude;
-                            site.SpeciesId = dto.SpeciesId;
-                            site.Age = dto.Age;
-                            site.AgeStartMa = dto.AgeStartMa;
-                            site.AgeEndMa = dto.AgeEndMa;
-                            site.ImageUrl = dto.ImageUrl;
-                            site.AlternativeTaxonomy = dto.AlternativeTaxonomy;
-                        }
-                    }
-
-                    foreach (var dto in siteDtos.Where(s => !existingSiteIds.Contains(s.Id)))
-                    {
-                        var site = new Site
-                        {
-                            Id = dto.Id,
-                            Name = dto.Name,
-                            Location = dto.Location,
-                            Age = dto.Age,
-                            AgeStartMa = dto.AgeStartMa,
-                            AgeEndMa = dto.AgeEndMa,
-                            Latitude = dto.Latitude,
-                            Longitude = dto.Longitude,
-                            ImageUrl = dto.ImageUrl,
-                            SpeciesId = dto.SpeciesId,
-                            AlternativeTaxonomy = dto.AlternativeTaxonomy
-                        };
-
-                        await context.Site.AddAsync(site);
-                    }
-
-                    await context.SaveChangesAsync();
-
-                    // Explicit Ids do not advance the identity sequence.
-                    await context.Database.ExecuteSqlRawAsync(
-                        """SELECT setval(pg_get_serial_sequence('"Site"', 'Id'), (SELECT max("Id") FROM "Site"))""");
-                }
-            }
-
-            if (!await context.Artifacts.AnyAsync())
-            {
-                var artifactsPath = GetFilePath(env, "artifacts.json");
-                if (File.Exists(artifactsPath))
-                {
-                    var json = await File.ReadAllTextAsync(artifactsPath);
-                    var groups = JsonSerializer.Deserialize<List<SiteArtifactsGroupDto>>(json, options);
-
-                    if (groups != null && groups.Count > 0)
-                    {
-                        var allSites = await context.Site.ToListAsync();
-
-                        foreach (var group in groups)
-                        {
-                            var matchedSite = allSites.FirstOrDefault(s =>
-                                s.Name.Equals(group.SiteName, StringComparison.OrdinalIgnoreCase));
-
-                            if (matchedSite == null || group.Artifacts.Count == 0)
-                                continue;
-
-                            foreach (var item in group.Artifacts)
-                            {
-                                var artifact = new Artifact
-                                {
-                                    Name = item.Name,
-                                    Industry = item.Industry,
-                                    Material = item.Material,
-                                    Age = item.Age,
-                                    Description = item.Description,
-                                    ImageUrl = item.ImageUrl,
-                                    SiteId = matchedSite.Id
-                                };
-
-                                await context.Artifacts.AddAsync(artifact);
-                            }
-                        }
-
-                        await context.SaveChangesAsync();
-                    }
-                }
-            }
+            // One call, so the database gets either all changes or none.
+            await context.SaveChangesAsync();
+            await AdvanceIdentitySequencesAsync(context);
         }
 
-        private static string GetFilePath(IWebHostEnvironment env, string fileName)
+        private static async Task<List<T>> ReadAsync<T>(IWebHostEnvironment env, string fileName)
         {
-            var path = Path.Combine(env.ContentRootPath, "..", "data", fileName);
-            if (File.Exists(path))
+            await using var stream = File.OpenRead(Path.Combine(env.ContentRootPath, "data", fileName));
+            return await JsonSerializer.DeserializeAsync<List<T>>(stream, JsonOptions)
+                ?? throw new InvalidOperationException($"{fileName} is empty.");
+        }
+
+        private static List<Artifact> Flatten(List<SiteArtifacts> groups)
+        {
+            foreach (var group in groups)
             {
-                return path;
+                group.Artifacts.ForEach(a => a.SiteId = group.SiteId);
             }
 
-            return Path.Combine(env.ContentRootPath, "data", fileName);
+            return groups.SelectMany(g => g.Artifacts).ToList();
         }
-    }
 
-    public class SiteJsonDto
-    {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string Location { get; set; } = string.Empty;
-        public string Age { get; set; } = string.Empty;
-        public double AgeStartMa { get; set; }
-        public double AgeEndMa { get; set; }
-        public double Latitude { get; set; }
-        public double Longitude { get; set; }
-        public int SpeciesId { get; set; }
-        public string? AlternativeTaxonomy { get; set; }
-        public string? ImageUrl { get; set; }
-    }
+        private static void Validate(List<Species> species, List<Site> sites, List<Artifact> artifacts)
+        {
+            EnsureValidIds(species.Select(s => s.Id), "species.json");
+            EnsureValidIds(sites.Select(s => s.Id), "sites.json");
+            EnsureValidIds(artifacts.Select(a => a.Id), "artifacts.json");
 
-    public class SiteArtifactsGroupDto
-    {
-        public string SiteName { get; set; } = string.Empty;
-        public List<ArtifactJsonDto> Artifacts { get; set; } = new();
-    }
+            var speciesIds = species.Select(s => s.Id).ToHashSet();
+            var unknownSpecies = sites.Find(s => !speciesIds.Contains(s.SpeciesId));
+            if (unknownSpecies != null)
+            {
+                throw new InvalidOperationException(
+                    $"Site '{unknownSpecies.Name}' references unknown SpeciesId {unknownSpecies.SpeciesId}.");
+            }
 
-    public class ArtifactJsonDto
-    {
-        public string Name { get; set; } = string.Empty;
-        public string Industry { get; set; } = string.Empty;
-        public string Material { get; set; } = string.Empty;
-        public string Age { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string? ImageUrl { get; set; }
+            var invalidAge = sites.Find(s => s.AgeEndMa <= 0 || s.AgeStartMa < s.AgeEndMa);
+            if (invalidAge != null)
+            {
+                throw new InvalidOperationException(
+                    $"Site {invalidAge.Id} needs AgeStartMa >= AgeEndMa > 0, in millions of years ago.");
+            }
+
+            var siteIds = sites.Select(s => s.Id).ToHashSet();
+            var unknownSite = artifacts.Find(a => !siteIds.Contains(a.SiteId));
+            if (unknownSite != null)
+            {
+                throw new InvalidOperationException(
+                    $"Artifact '{unknownSite.Name}' references unknown SiteId {unknownSite.SiteId}.");
+            }
+        }
+
+        private static void EnsureValidIds(IEnumerable<int> ids, string fileName)
+        {
+            var seen = new HashSet<int>();
+            foreach (var id in ids)
+            {
+                // A missing Id is read as 0.
+                if (id <= 0) throw new InvalidOperationException($"{fileName} contains an entry without a positive Id.");
+                if (!seen.Add(id)) throw new InvalidOperationException($"{fileName} contains duplicate Id {id}.");
+            }
+        }
+
+        private static async Task UpsertAsync<T>(AtlasDbContext context, List<T> items, Func<T, int> getId)
+            where T : class
+        {
+            var existing = await context.Set<T>().ToDictionaryAsync(getId);
+
+            foreach (var item in items)
+            {
+                if (existing.TryGetValue(getId(item), out var current))
+                {
+                    context.Entry(current).CurrentValues.SetValues(item);
+                }
+                else
+                {
+                    context.Add(item);
+                }
+            }
+        }
+
+        // Explicit Ids do not advance the identity sequences.
+        private static Task AdvanceIdentitySequencesAsync(AtlasDbContext context) =>
+            context.Database.ExecuteSqlRawAsync("""
+                SELECT setval(pg_get_serial_sequence('"Species"', 'Id'), (SELECT max("Id") FROM "Species"));
+                SELECT setval(pg_get_serial_sequence('"Site"', 'Id'), (SELECT max("Id") FROM "Site"));
+                SELECT setval(pg_get_serial_sequence('"Artifacts"', 'Id'), (SELECT max("Id") FROM "Artifacts"));
+                """);
     }
 }

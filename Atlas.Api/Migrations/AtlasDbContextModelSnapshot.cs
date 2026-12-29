@@ -105,10 +105,12 @@ namespace Atlas.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Site");
+                    b.HasIndex("SpeciesId");
+
+                    b.ToTable("Site", (string)null);
                 });
 
-            modelBuilder.Entity("Atlas.Domain.Species", b =>
+            modelBuilder.Entity("Atlas.Domain.Entities.Species", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -146,6 +148,15 @@ namespace Atlas.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Site");
+                });
+
+            modelBuilder.Entity("Atlas.Domain.Entities.Site", b =>
+                {
+                    b.HasOne("Atlas.Domain.Entities.Species", null)
+                        .WithMany()
+                        .HasForeignKey("SpeciesId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Atlas.Domain.Entities.Site", b =>

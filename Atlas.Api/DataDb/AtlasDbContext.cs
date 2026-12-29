@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Atlas.Domain;
+using Microsoft.EntityFrameworkCore;
 using Atlas.Domain.Entities;
 
 namespace Atlas.Api.Data
@@ -10,8 +9,20 @@ namespace Atlas.Api.Data
         {
         }
 
-        public DbSet<Artifact> Artifacts { get; set; }
+        public DbSet<Artifact> Artifacts => Set<Artifact>();
         public DbSet<Species> Species => Set<Species>();
-        public DbSet<Site> Site => Set<Site>();
+        public DbSet<Site> Sites => Set<Site>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Site>(site =>
+            {
+                site.ToTable("Site");
+                site.HasOne<Species>()
+                    .WithMany()
+                    .HasForeignKey(s => s.SpeciesId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
     }
 }

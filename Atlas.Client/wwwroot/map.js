@@ -3,7 +3,6 @@
     routeItems: [],
     siteItems: [],
     rangeItems: [],
-    overlays: {},
     currentMa: 0.80,
     speciesFilter: new Set() // Empty means every species is shown.
 };
@@ -12,18 +11,14 @@ window.loadMap = (sites, initialMa = 0.80) => {
     const container = document.getElementById('map');
     if (!container) return;
 
-    // Returning from a site page rebuilds the map, so carry over the view and the hidden overlays.
+    // Returning from a site page rebuilds the map, so carry over the view.
     const previousMap = window.atlasState.map;
     let center = [28.0, 45.0];
     let zoom = 3;
-    let hiddenOverlays = new Set();
 
     if (previousMap) {
         center = previousMap.getCenter();
         zoom = previousMap.getZoom();
-        hiddenOverlays = new Set(Object.entries(window.atlasState.overlays)
-            .filter(([, layer]) => !previousMap.hasLayer(layer))
-            .map(([label]) => label));
         previousMap.remove();
     }
 
@@ -41,10 +36,9 @@ window.loadMap = (sites, initialMa = 0.80) => {
     window.atlasState.routeItems = [];
     window.atlasState.siteItems = [];
     window.atlasState.rangeItems = [];
-    window.atlasState.overlays = {};
 
-    initSpeciesRanges(map, sites, hiddenOverlays);
-    initMigrationRoutes(map, hiddenOverlays);
+    initSpeciesRanges(map, sites);
+    initMigrationRoutes(map);
     initSiteMarkers(map, sites);
     window.updateTimeline(initialMa);
 };
@@ -193,47 +187,36 @@ function initSiteMarkers(map, sites) {
         let closeTimer = null;
         let isPinned = false;
         const updatePlacement = () => placeSitePopup(map, marker);
+        const cancelClose = () => clearTimeout(closeTimer);
+        const scheduleClose = delay => {
+            cancelClose();
+            if (isPinned) return;
+            closeTimer = setTimeout(() => marker.closePopup(), delay);
+        };
 
         marker.on('mouseover', function () {
-            if (closeTimer) {
-                clearTimeout(closeTimer);
-                closeTimer = null;
-            }
+            cancelClose();
             this.openPopup();
         });
 
-        marker.on('mouseout', function () {
-            if (isPinned) return;
-            closeTimer = setTimeout(() => {
-                marker.closePopup();
-            }, 260);
-        });
+        marker.on('mouseout', () => scheduleClose(260));
 
         marker.on('click', function () {
+            cancelClose();
             isPinned = true;
             this.openPopup();
         });
 
-        marker.on('popupopen', function (e) {
-            const popupEl = e.popup.getElement();
-            if (!popupEl) return;
-
+        marker.on('popupopen', () => {
             updatePlacement();
             map.on('moveend', updatePlacement);
+        });
 
-            popupEl.addEventListener('mouseenter', () => {
-                if (closeTimer) {
-                    clearTimeout(closeTimer);
-                    closeTimer = null;
-                }
-            });
-
-            popupEl.addEventListener('mouseleave', () => {
-                if (isPinned) return;
-                closeTimer = setTimeout(() => {
-                    marker.closePopup();
-                }, 220);
-            });
+        // Leaflet reuses the popup element, so its listeners are added only once.
+        marker.once('popupopen', e => {
+            const popupEl = e.popup.getElement();
+            popupEl.addEventListener('mouseenter', cancelClose);
+            popupEl.addEventListener('mouseleave', () => scheduleClose(220));
         });
 
         marker.on('popupclose', function () {
@@ -246,6 +229,7 @@ function initSiteMarkers(map, sites) {
             speciesIds: [site.speciesId],
             marker,
             pin: () => {
+                cancelClose();
                 isPinned = true;
                 marker.openPopup();
             },
@@ -283,10 +267,9 @@ function placeSitePopup(map, marker) {
     popupEl.style.setProperty('--popup-shift', `${Math.max(-maxShift, Math.min(maxShift, shift))}px`);
 }
 
-function initMigrationRoutes(map, hiddenOverlays) {
+function initMigrationRoutes(map) {
     window.atlasData.waves.forEach(wave => {
-        const label = getWaveLabel(wave);
-        const layerGroup = L.layerGroup();
+        const layerGroup = L.layerGroup().addTo(map);
 
         wave.routes.forEach(route => {
             const polyline = L.polyline([], {
@@ -317,29 +300,15 @@ function initMigrationRoutes(map, hiddenOverlays) {
                 endMa: route.endMa
             });
         });
-
-        addOverlay(map, label, layerGroup, hiddenOverlays);
     });
 }
 
-function getWaveLabel(wave) {
-    const lineStyle = wave.dashArray ? 'dashed' : 'solid';
-    return `<span class="wave-item"><span class="wave-swatch" style="color:${wave.color}; border-top-style:${lineStyle};"></span><span><span class="wave-title">${wave.title}</span><span class="wave-age">${wave.age}</span></span></span>`;
-}
-
-function addOverlay(map, label, layer, hiddenOverlays) {
-    if (!hiddenOverlays.has(label)) {
-        layer.addTo(map);
-    }
-    window.atlasState.overlays[label] = layer;
-}
-
 // Approximate species ranges, drawn under the routes and tinted with the species color.
-function initSpeciesRanges(map, sites, hiddenOverlays) {
+function initSpeciesRanges(map, sites) {
     map.createPane('ranges').style.zIndex = 350;
 
     const speciesById = new Map((sites || []).map(site => [site.speciesId, site]));
-    const layerGroup = L.layerGroup();
+    const layerGroup = L.layerGroup().addTo(map);
 
     window.atlasData.ranges.forEach(range => {
         const species = speciesById.get(range.speciesId);
@@ -356,9 +325,6 @@ function initSpeciesRanges(map, sites, hiddenOverlays) {
 
         window.atlasState.rangeItems.push({ layerGroup, speciesIds: [range.speciesId], polygon, phases: range.phases, currentPhase: null });
     });
-
-    const label = '<span class="wave-item"><span class="range-swatch"></span><span><span class="wave-title">Species ranges</span><span class="wave-age">approximate</span></span></span>';
-    addOverlay(map, label, layerGroup, hiddenOverlays);
 }
 
 // Neighbouring areas overlap slightly. With one winding direction and the nonzero fill rule they merge without darker seams.

@@ -62,7 +62,16 @@
     </section>
 
     <section class="atlas-stage" aria-label="Map">
-        @if (loadFailed)
+        @if (mapFailed)
+        {
+            <div class="atlas-alert" role="alert">
+                <span>
+                    <strong>The map could not be drawn.</strong>
+                    Please reload the page.
+                </span>
+            </div>
+        }
+        else if (loadFailed)
         {
             <div class="atlas-alert" role="alert">
                 <span>
@@ -75,14 +84,14 @@
             </div>
         }
 
-        @if (sites.Count > 0)
+        @if (sites.Count > 0 && !mapFailed)
         {
             <SiteSearch Sites="sites" Species="species" OnSelected="ShowSiteAsync" />
         }
 
         <div id="map"></div>
 
-        @if (species.Count > 0)
+        @if (species.Count > 0 && !mapFailed)
         {
             <div class="species-key @(SelectedSpecies.Count > 0 ? "is-filtered" : "")" role="group" aria-label="Filter by species">
                 @foreach (var item in species)
@@ -132,6 +141,7 @@
     private List<SpeciesDto> species = new();
     private bool isLoading;
     private bool loadFailed;
+    private bool mapFailed;
 
     private record SiteLifetime(double AppearMa, double RemoveMa);
 
@@ -181,7 +191,6 @@
             loadFailed = true;
             // The legend is gone too, so a filter could not be cleared.
             SelectedSpecies.Clear();
-            await ApplySpeciesFilterAsync();
         }
         finally
         {
@@ -211,17 +220,33 @@
             };
         });
 
-        // Without sites the map still shows the migration routes.
-        await JS.InvokeVoidAsync("loadMap", mapSites, CurrentMa);
-        await UpdateMapAsync();
+        try
+        {
+            // Without sites the map still shows the migration routes.
+            await JS.InvokeVoidAsync("loadMap", mapSites, CurrentMa);
+            await ApplySpeciesFilterAsync();
+        }
+        catch (JSException ex)
+        {
+            // Leaflet or map.js did not load. The timeline keeps working without the map.
+            Console.WriteLine($"Failed to draw the map: {ex.Message}");
+            StopPlayback();
+            mapFailed = true;
+        }
         StateHasChanged();
     }
 
-    private async Task UpdateMapAsync() =>
+    private async Task UpdateMapAsync()
+    {
+        if (mapFailed) return;
         visibleSites = await JS.InvokeAsync<int>("updateTimeline", CurrentMa);
+    }
 
-    private async Task ApplySpeciesFilterAsync() =>
+    private async Task ApplySpeciesFilterAsync()
+    {
+        if (mapFailed) return;
         visibleSites = await JS.InvokeAsync<int>("setSpeciesFilter", SelectedSpecies);
+    }
 
     private async Task ToggleSpeciesAsync(int speciesId)
     {

@@ -586,39 +586,6 @@ h1:focus {
     border-top-color: var(--ink);
 }
 
-/* Wave labels produced by map.js. */
-.wave-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.wave-swatch,
-.range-swatch {
-    display: inline-block;
-    width: 22px;
-    flex-shrink: 0;
-}
-
-.wave-swatch {
-    height: 0;
-    border-top-width: 2.5px;
-}
-
-.range-swatch {
-    height: 12px;
-    background: rgba(21, 23, 26, 0.3);
-}
-
-.wave-title {
-    font-weight: 700;
-}
-
-.wave-age {
-    margin-left: 4px;
-    color: var(--ink-soft);
-}
-
 /* ---------- Popups ---------- */
 .leaflet-popup-content-wrapper {
     background: var(--paper);

@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Atlas.Domain;
 using Atlas.Domain.Entities;
 using Atlas.Shared;
 

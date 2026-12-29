@@ -20,7 +20,7 @@ namespace Atlas.Api.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<SiteSummaryDto>>> GetSites()
         {
-            return await _context.Site
+            return await _context.Sites
                 .OrderBy(s => s.Id)
                 .Select(DtoProjections.ToSiteSummary)
                 .ToListAsync();
@@ -29,7 +29,7 @@ namespace Atlas.Api.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<SiteDetailsDto>> GetSite(int id)
         {
-            var site = await _context.Site
+            var site = await _context.Sites
                 .Where(s => s.Id == id)
                 .Select(DtoProjections.ToSiteDetails)
                 .FirstOrDefaultAsync();
