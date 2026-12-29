@@ -443,12 +443,12 @@
     "Location": "Spain",
     "Latitude": 42.350,
     "Longitude": -3.519,
-    "Age": "About 325 - 600 thousand ya.",
-    "AgeStartMa": 0.6,
-    "AgeEndMa": 0.325,
+    "Age": "About 430 thousand ya.",
+    "AgeStartMa": 0.43,
+    "AgeEndMa": 0.43,
     "SpeciesId": 5,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/Sima-de-los-Huesos-5_.jpg",
-    "AlternativeTaxonomy": "Site of Cranium 5 (\"Miguelón\") and remains of at least 28 hominin individuals from Sima de los Huesos (Sierra de Atapuerca, Burgos); traditionally classified as European Homo heidelbergensis, though cranial morphology and 2016 ancient nuclear DNA analyses place this population on the early Neanderthal lineage (early Homo neanderthalensis / pre-Neanderthal clade)."
+    "AlternativeTaxonomy": "Site of Cranium 5 (\"Miguelón\") and remains of at least 28 hominin individuals from Sima de los Huesos (Sierra de Atapuerca, Burgos); traditionally classified as European Homo heidelbergensis, though cranial morphology and 2016 ancient nuclear DNA analyses place this population on the early Neanderthal lineage (early Homo neanderthalensis / pre-Neanderthal clade). The fossils are dated to about 430 ka (Arsuaga et al., 2014; Meyer et al., 2016); older estimates ranged from about 325 to 600 ka."
   },
   {
     "Id": 35,
@@ -469,12 +469,12 @@
     "Location": "South Africa",
     "Latitude": -33.083,
     "Longitude": 18.267,
-    "Age": "About 400-700 thousand ya.",
-    "AgeStartMa": 0.7,
-    "AgeEndMa": 0.4,
+    "Age": "About 0.6 - 1.0 million ya.",
+    "AgeStartMa": 1.0,
+    "AgeEndMa": 0.6,
     "SpeciesId": 2,
     "ImageUrl": "https://antropogenez.ru/uploads/tx_fossils/Saldanha11111.jpg",
-    "AlternativeTaxonomy": "Site of the Saldanha cranium (Elandsfontein 1 / Saldanha Man / Hopefield skull, Western Cape); originally designated as Homo saldanensis by Matthew Drennan (1955) and widely classified as African Homo heidelbergensis, Homo rhodesiensis or Homo bodoensis, showing close morphological affinities to the Kabwe 1 (Broken Hill, Id: 24) cranium with a massive supraorbital torus and thick cranial vault."
+    "AlternativeTaxonomy": "Site of the Saldanha cranium (Elandsfontein 1 / Saldanha Man / Hopefield skull, Western Cape); originally designated as Homo saldanensis by Matthew Drennan (1955) and widely classified as African Homo heidelbergensis, Homo rhodesiensis or Homo bodoensis, showing close morphological affinities to the Kabwe 1 (Broken Hill, Id: 24) cranium with a massive supraorbital torus and thick cranial vault. The skull has not been dated directly; the age of about 0.6-1.0 Ma follows Klein et al. (2007), and younger estimates of about 0.5 Ma are also cited."
   },
   {
     "Id": 37,
