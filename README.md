@@ -4,6 +4,8 @@
 
 An interactive map of human evolution, prehistoric migrations and early civilizations, from 2 million to 4,000 years ago.
 
+**[Open the atlas](https://deep-time-atlas.onrender.com)**. It runs on a free plan, so the first visit after a pause can take about a minute.
+
 ![Map with the strata timeline at 800,000 years ago](docs/map.jpg)
 
 Drag the timeline down through the layers and the map goes back in time: archaeological sites appear, fade and disappear, migration routes grow, and the ranges of human species shift.
@@ -151,7 +153,6 @@ Photographs are linked from their original hosts and belong to their authors. Th
 
 ## Not done yet
 
-- Public deployment
 - Automated tests
 - Sources for the remaining 145 sites
 - Openly licensed photographs for all sites
