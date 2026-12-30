@@ -202,10 +202,28 @@ function initSiteMarkers(map, sites) {
 
         marker.on('mouseout', () => scheduleClose(260));
 
-        marker.on('click', function () {
+        const pin = () => {
             cancelClose();
             isPinned = true;
-            this.openPopup();
+            marker.openPopup();
+        };
+
+        marker.on('click', pin);
+
+        // Leaflet creates a new icon each time the marker joins the map.
+        marker.on('add', () => {
+            const pinEl = marker.getElement();
+            pinEl.setAttribute('aria-label', site.name);
+            pinEl.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    // Stops Leaflet's own Enter handler, which would close the popup again, and scrolling on Space.
+                    e.preventDefault();
+                    pin();
+                    marker.getPopup().getElement().querySelector('.site-card-btn').focus({ preventScroll: true });
+                } else if (e.key === 'Escape') {
+                    marker.closePopup();
+                }
+            });
         });
 
         marker.on('popupopen', () => {
@@ -216,6 +234,11 @@ function initSiteMarkers(map, sites) {
         // Leaflet reuses the popup element, so its listeners are added only once.
         marker.once('popupopen', e => {
             const popupEl = e.popup.getElement();
+            popupEl.setAttribute('role', 'dialog');
+            popupEl.setAttribute('aria-label', site.name);
+            popupEl.addEventListener('keydown', event => {
+                if (event.key === 'Escape') marker.closePopup();
+            });
             popupEl.addEventListener('mouseenter', cancelClose);
             popupEl.addEventListener('mouseleave', () => scheduleClose(220));
         });
@@ -223,17 +246,17 @@ function initSiteMarkers(map, sites) {
         marker.on('popupclose', function () {
             isPinned = false;
             map.off('moveend', updatePlacement);
+            // Otherwise the focus would be lost together with the popup.
+            if (marker.getPopup().getElement().contains(document.activeElement)) {
+                marker.getElement()?.focus({ preventScroll: true });
+            }
         });
 
         window.atlasState.siteItems.push({
             id: site.id,
             speciesIds: [site.speciesId],
             marker,
-            pin: () => {
-                cancelClose();
-                isPinned = true;
-                marker.openPopup();
-            },
+            pin,
             appearMa: Math.max(site.ageStartMa, window.atlasData.timelineEndMa),
             endMa: site.ageEndMa,
             staysBright: window.atlasData.settledSiteIds.includes(site.id)
