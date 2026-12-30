@@ -15,6 +15,8 @@ namespace Atlas.Api.Services
     {
         private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
+        private static readonly string[] ViewKinds = ["Site", "Nearby", "Replica"];
+
         private record SiteArtifacts(int SiteId, List<Artifact> Artifacts);
 
         private record SourceEntry(
@@ -95,6 +97,14 @@ namespace Atlas.Api.Services
                     $"Site {invalidAge.Id} needs AgeStartMa >= AgeEndMa > 0, in millions of years ago.");
             }
 
+            var invalidView = sites.Find(s => !HasValidView(s));
+            if (invalidView != null)
+            {
+                throw new InvalidOperationException(
+                    $"Site {invalidView.Id} needs a Google Maps ViewUrl, a ViewCaption, a ViewCredit and a ViewKind "
+                    + $"({string.Join(", ", ViewKinds)}), or none of them.");
+            }
+
             var siteIds = sites.Select(s => s.Id).ToHashSet();
             var unknownSite = artifacts.Find(a => !siteIds.Contains(a.SiteId));
             if (unknownSite != null)
@@ -102,6 +112,16 @@ namespace Atlas.Api.Services
                 throw new InvalidOperationException(
                     $"Artifact '{unknownSite.Name}' references unknown SiteId {unknownSite.SiteId}.");
             }
+        }
+
+        private static bool HasValidView(Site site)
+        {
+            string?[] fields = [site.ViewUrl, site.ViewCaption, site.ViewCredit, site.ViewKind];
+            if (fields.All(f => f == null)) return true;
+
+            return fields.All(f => !string.IsNullOrWhiteSpace(f))
+                && site.ViewUrl!.StartsWith("https://www.google.com/maps/", StringComparison.Ordinal)
+                && ViewKinds.Contains(site.ViewKind);
         }
 
         private static void ValidateSources(List<SourceEntry> sources, List<Site> sites)

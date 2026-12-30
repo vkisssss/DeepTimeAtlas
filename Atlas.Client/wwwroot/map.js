@@ -120,6 +120,9 @@ function initBasemap(map) {
     });
 }
 
+// The same labels are in SiteDetails.razor.
+const viewLabels = { Site: 'Stand at the site', Nearby: 'Look around nearby', Replica: 'See the replica' };
+
 function initSiteMarkers(map, sites) {
     if (!sites) return;
 
@@ -169,6 +172,14 @@ function initSiteMarkers(map, sites) {
             ? `<div class="site-card-age-inline">${escapeHtml(site.age)}</div>`
             : '';
 
+        const viewHtml = site.viewUrl
+            ? `
+                    <a href="${escapeHtml(site.viewUrl)}" target="_blank" rel="noopener noreferrer" class="site-card-view">
+                        ${escapeHtml(viewLabels[site.viewKind] || viewLabels.Nearby)}
+                    </a>
+              `
+            : '';
+
         const popupHtml = `
             <div class="site-card">
                 ${mediaHtml}
@@ -180,6 +191,7 @@ function initSiteMarkers(map, sites) {
                     <a href="/site/${escapeHtml(site.id)}" class="site-card-btn">
                         Explore Site →
                     </a>
+                    ${viewHtml}
                 </div>
             </div>
         `;

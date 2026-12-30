@@ -61,6 +61,21 @@ else
                 </a>
             </dl>
 
+            @if (site.ViewUrl != null)
+            {
+                <div class="site-view">
+                    <a href="@site.ViewUrl" target="_blank" rel="noopener noreferrer" class="atlas-button">@GetViewLabel(site.ViewKind)</a>
+                    <p>@site.ViewCaption <span>Panorama: @site.ViewCredit, on Google Maps</span></p>
+                </div>
+            }
+            else if (site.HasExactLocation)
+            {
+                <div class="site-view">
+                    <a href="@GetSatelliteUrl(site)" target="_blank" rel="noopener noreferrer" class="atlas-button">See it from above</a>
+                    <p>Satellite image centered on the site. <span>Google Maps</span></p>
+                </div>
+            }
+
             @if (hasImage || !string.IsNullOrEmpty(site.AlternativeTaxonomy))
             {
                 <div class="site-body @(hasImage ? "" : "site-body-text")">
@@ -232,6 +247,17 @@ else
         var lng = Math.Abs(s.Longitude).ToString("0.00", CultureInfo.InvariantCulture);
         return $"{lat}° {(s.Latitude < 0 ? "S" : "N")}, {lng}° {(s.Longitude < 0 ? "W" : "E")}";
     }
+
+    // The same labels are in map.js.
+    private static string GetViewLabel(string? kind) => kind switch
+    {
+        "Site" => "Stand at the site",
+        "Replica" => "See the replica",
+        _ => "Look around nearby"
+    };
+
+    private static string GetSatelliteUrl(SiteDetailsDto s) => string.Create(CultureInfo.InvariantCulture,
+        $"https://www.google.com/maps/@?api=1&map_action=map&center={s.Latitude},{s.Longitude}&zoom=18&basemap=satellite");
 
     private static string GetGoogleEarthUrl(SiteDetailsDto s)
     {

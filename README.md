@@ -20,6 +20,7 @@ Drag the timeline down through the layers and the map goes back in time: archaeo
 - **Shareable addresses**: the age and the species filter are in the URL, for example `/?ma=0.43&species=5`
 - **A map without modern borders** at continental zoom; OpenStreetMap appears when you zoom in on a site
 - **A page for every site**, with photographs and stone tools where available
+- **Panoramas for 15 sites**: one click opens Google Maps at the find spot or as close as possible, with a caption that says what is really in view. Another 8 sites link to a close satellite view
 - **Sources** with DOI links on the first 16 site pages; one publication can support several sites
 - Works on phones, with the keyboard, and explains itself when the API is down
 
@@ -112,6 +113,7 @@ The data changes only when the API starts, so answers are cached until then. Bro
 - **Sources as a many-to-many relation.** Publications live in `sources.json`, each with the Ids of the sites it supports. The seeder rejects malformed or repeated DOIs and unknown sites. Removing a site Id from a publication also removes the citation from the site page.
 - **One interop call for the data.** The client passes all sites to JavaScript once; moving the slider sends only the current age, and the species filter only the selected Ids.
 - **Date ranges as numbers.** Every site has `AgeStartMa` and `AgeEndMa` in millions of years ago, next to a readable text. It appears on the map at the start of its range and begins to fade after its end.
+- **Honest views.** A panorama has a link, a caption, a credit and a kind (`Site`, `Nearby` or `Replica`) that sets the button text. The seeder rejects incomplete ones. The satellite link appears only where `HasExactLocation` is set, after the coordinates were checked against independent sources.
 - **DTOs instead of entities.** The API and the client share the contracts in `Atlas.Shared`, so the client does not depend on the database model, and queries read only the columns they return.
 - **Depth is age.** The oldest layer of the timeline is at the bottom, as in an excavation. The layer patterns are decorative.
 
@@ -119,6 +121,7 @@ The data changes only when the API starts, so answers are cached until then. Bro
 
 - Migration routes and species ranges are **simplified hypotheses, not established facts**. Routes run through dated sites along plausible corridors.
 - Dates are approximate and some are disputed. The note on each site page says so where it matters.
+- 13 of the 15 panoramas were taken by Google Maps users, who can delete them, and Google does not document the link format. Check the links from time to time.
 - Only 16 of the 161 sites have a source list so far. Their citations and DOIs were checked against Crossref and PubMed. For the other sites, check the literature before citing anything from here.
 
 ## Images

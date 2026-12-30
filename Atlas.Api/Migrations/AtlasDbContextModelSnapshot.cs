@@ -83,6 +83,9 @@ namespace Atlas.Api.Migrations
                     b.Property<string>("AlternativeTaxonomy")
                         .HasColumnType("text");
 
+                    b.Property<bool>("HasExactLocation")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
@@ -102,6 +105,18 @@ namespace Atlas.Api.Migrations
 
                     b.Property<int>("SpeciesId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("ViewCaption")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ViewCredit")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ViewKind")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ViewUrl")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
