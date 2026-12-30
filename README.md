@@ -100,6 +100,9 @@ The API is read-only. Data changes go through the JSON files.
 | `GET /api/sites/{id}` | One site with its note, artifacts and sources |
 | `GET /api/species` | Species and their colors |
 | `GET /api/artifacts` | All artifacts |
+| `GET /health` | `Healthy`, or status 503 if the database is unavailable |
+
+The data changes only when the API starts, so answers are cached until then. Browsers revalidate them with an ETag and get `304 Not Modified` while nothing has changed.
 
 ## Design decisions
 

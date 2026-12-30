@@ -18,21 +18,21 @@ namespace Atlas.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<SiteSummaryDto>>> GetSites()
+        public async Task<ActionResult<IEnumerable<SiteSummaryDto>>> GetSites(CancellationToken cancellationToken)
         {
             return await _context.Sites
                 .OrderBy(s => s.Id)
                 .Select(DtoProjections.ToSiteSummary)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
         [HttpGet("{id:int}")]
-        public async Task<ActionResult<SiteDetailsDto>> GetSite(int id)
+        public async Task<ActionResult<SiteDetailsDto>> GetSite(int id, CancellationToken cancellationToken)
         {
             var site = await _context.Sites
                 .Where(s => s.Id == id)
                 .Select(DtoProjections.ToSiteDetails)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             return site is null ? NotFound() : site;
         }

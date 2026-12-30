@@ -18,12 +18,12 @@ namespace Atlas.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ArtifactDto>>> GetArtifacts()
+        public async Task<ActionResult<IEnumerable<ArtifactDto>>> GetArtifacts(CancellationToken cancellationToken)
         {
             return await _context.Artifacts
                 .OrderBy(a => a.Id)
                 .Select(DtoProjections.ToArtifact)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
     }
 }
