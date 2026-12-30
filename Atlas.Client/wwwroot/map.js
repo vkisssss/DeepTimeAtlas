@@ -44,6 +44,12 @@ window.loadMap = (sites, initialMa = 0.80) => {
     window.updateTimeline(initialMa);
 };
 
+// Popups and tooltips are built as HTML, so text from the data has to be escaped.
+function escapeHtml(value) {
+    const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(value ?? '').replace(/[&<>"']/g, char => entities[char]);
+}
+
 let landPromise = null;
 
 // Eurasia crosses the antimeridian, where longitudes jump from 180 to -180. Continue past 180
@@ -119,7 +125,7 @@ function initSiteMarkers(map, sites) {
 
     const createSiteIcon = color => L.divIcon({
         className: '',
-        html: `<div class="atlas-pin"${color ? ` style="--pin-color: ${color}"` : ''}></div>`,
+        html: `<div class="atlas-pin"${color ? ` style="--pin-color: ${escapeHtml(color)}"` : ''}></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
         popupAnchor: [0, -10]
@@ -142,25 +148,25 @@ function initSiteMarkers(map, sites) {
         ].filter(Boolean);
 
         const metaHtml = metaParts.length > 0
-            ? `<div class="site-card-meta">${metaParts.join(' • ')}</div>`
+            ? `<div class="site-card-meta">${metaParts.map(escapeHtml).join(' • ')}</div>`
             : '';
 
         const description = site.description || site.summary || '';
         const descHtml = description
-            ? `<p class="site-card-desc">${description}</p>`
+            ? `<p class="site-card-desc">${escapeHtml(description)}</p>`
             : '';
 
         const mediaHtml = imageUrl
             ? `
                 <div class="site-card-media">
-                    <img src="${imageUrl}" alt="${site.name}" onerror="this.parentElement.style.display='none'" />
-                    <span class="site-card-age-overlay">${site.age}</span>
+                    <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(site.name)}" onerror="this.parentElement.style.display='none'" />
+                    <span class="site-card-age-overlay">${escapeHtml(site.age)}</span>
                 </div>
               `
             : '';
 
         const inlineAgeHtml = !imageUrl
-            ? `<div class="site-card-age-inline">${site.age}</div>`
+            ? `<div class="site-card-age-inline">${escapeHtml(site.age)}</div>`
             : '';
 
         const popupHtml = `
@@ -168,10 +174,10 @@ function initSiteMarkers(map, sites) {
                 ${mediaHtml}
                 <div class="site-card-body">
                     ${metaHtml}
-                    <h5 class="site-card-title">${site.name}</h5>
+                    <h5 class="site-card-title">${escapeHtml(site.name)}</h5>
                     ${inlineAgeHtml}
                     ${descHtml}
-                    <a href="/site/${site.id}" class="site-card-btn">
+                    <a href="/site/${escapeHtml(site.id)}" class="site-card-btn">
                         Explore Site →
                     </a>
                 </div>
@@ -306,9 +312,9 @@ function initMigrationRoutes(map) {
 
             polyline.bindPopup(`
                 <div style="min-width: 200px;">
-                    <strong>${route.name}</strong><br/>
-                    <span style="color:#666; font-size: 12px;">${route.species} • ${route.age}</span>
-                    <p style="margin: 6px 0 0; font-size: 13px;">${route.desc}</p>
+                    <strong>${escapeHtml(route.name)}</strong><br/>
+                    <span style="color:#666; font-size: 12px;">${escapeHtml(route.species)} • ${escapeHtml(route.age)}</span>
+                    <p style="margin: 6px 0 0; font-size: 13px;">${escapeHtml(route.desc)}</p>
                 </div>
             `);
 
@@ -345,7 +351,7 @@ function initSpeciesRanges(map, sites) {
             fillOpacity: 0.22,
             fillRule: 'nonzero'
         });
-        polygon.bindTooltip(`${species.species} — approximate range`, { sticky: true, className: 'atlas-tooltip' });
+        polygon.bindTooltip(`${escapeHtml(species.species)} — approximate range`, { sticky: true, className: 'atlas-tooltip' });
 
         window.atlasState.rangeItems.push({ layerGroup, speciesIds: [range.speciesId], polygon, phases: range.phases, currentPhase: null });
     });
