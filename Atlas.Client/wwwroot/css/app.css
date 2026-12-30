@@ -572,6 +572,11 @@ h1:focus {
         box-shadow: 0 0 0 4px var(--quaternary), 0 0 0 5.5px var(--ink);
     }
 
+/* Browsers focus a clicked range and outline its bounding box. The tooltip already shows which range it is. */
+.leaflet-ranges-pane path:focus {
+    outline: none;
+}
+
 .leaflet-tooltip.atlas-tooltip {
     background: var(--ink);
     color: var(--paper);
