@@ -71,7 +71,7 @@ function unwrapRing(ring) {
 // OpenStreetMap takes over once the reader zooms in to find a particular site.
 function initBasemap(map) {
     const streetZoom = 6;
-    const addTiles = minZoom => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const addTiles = minZoom => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         minZoom,
         maxZoom: 18
@@ -82,7 +82,7 @@ function initBasemap(map) {
     pane.style.zIndex = 150;
     pane.style.pointerEvents = 'none';
 
-    landPromise = landPromise || fetch('https://unpkg.com/world-atlas@2.0.2/land-50m.json')
+    landPromise = landPromise || fetch('/lib/world-atlas/land-50m.json')
         .then(response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();

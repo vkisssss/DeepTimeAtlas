@@ -1,0 +1,13 @@
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: deep-time-atlas
+    runtime: docker
+    region: frankfurt
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass # after GitHub Actions
+    healthCheckPath: /alive
+    envVars:
+      - key: ConnectionStrings__DefaultConnection
+        sync: false # entered in the Render dashboard

@@ -42,12 +42,14 @@ DeepTimeAtlas/
 ├── Atlas.Client/    # Blazor client; the map lives in wwwroot/map.js
 ├── Atlas.Domain/    # entities
 ├── Atlas.Shared/    # DTOs shared by the API and the client
-└── docker-compose.yml
+├── docker-compose.yml   # local database
+├── Dockerfile           # API and client in one image
+└── render.yaml          # hosting settings
 ```
 
 ## Run it locally
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer, Docker and the EF Core tools (`dotnet tool install --global dotnet-ef`). The commands are for PowerShell.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer, and Docker. The commands are for PowerShell.
 
 1. Choose a database password: copy `.env.example` to `.env` and fill in `POSTGRES_PASSWORD`.
 
@@ -67,19 +69,13 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer, Dock
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=atlas_db;Username=postgres;Password=YOUR_PASSWORD" --project Atlas.Api
    ```
 
-4. Create the tables. The API fills them from `Atlas.Api/data` when it starts, and stops with an error if it cannot.
-
-   ```powershell
-   dotnet ef database update --project Atlas.Api
-   ```
-
-5. Trust the local HTTPS certificate, once per computer.
+4. Trust the local HTTPS certificate, once per computer.
 
    ```powershell
    dotnet dev-certs https --trust
    ```
 
-6. Start the API and the client in two terminals.
+5. Start the API and the client in two terminals. When the API starts, it applies the migrations and fills the tables from `Atlas.Api/data`. It stops with an error if it cannot.
 
    ```powershell
    dotnet run --project Atlas.Api --launch-profile https
@@ -91,7 +87,31 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer, Dock
 
 Open <https://localhost:7007>. The API reference is at <https://localhost:7239/scalar/v1>.
 
-In Visual Studio, set both `Atlas.Api` and `Atlas.Client` as startup projects instead of step 6.
+In Visual Studio, set both `Atlas.Api` and `Atlas.Client` as startup projects instead of step 5.
+
+## Deploy
+
+In production the API serves the client, so the site is one container with one address and needs no CORS. The setup below uses the free plans of [Neon](https://neon.com) (database) and [Render](https://render.com) (container).
+
+1. In Neon, create a project in Frankfurt with PostgreSQL 16. Under **Connect**, turn connection pooling off and copy the connection string. The API reads both the `postgresql://` form and the `Host=...` form.
+2. In Render, choose **New > Blueprint** and select this repository. Render reads `render.yaml` and asks for `ConnectionStrings__DefaultConnection`: paste the string there. It is a secret, so never commit it.
+3. When the deploy has finished, check `/health`, the map, and a direct link such as `/site/99`.
+
+After that, every push to `main` is built by GitHub Actions, and Render deploys it if the build passes. The API applies new migrations and data at startup.
+
+On the free plan the service sleeps after 15 minutes without visitors, and the next visit waits about a minute. Render checks `/alive`, which does not touch the database, so that the database can sleep too.
+
+To try the production image locally with the database from Docker Compose:
+
+```powershell
+docker build -t deep-time-atlas .
+```
+
+```powershell
+docker run --rm -p 8080:10000 -e "ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=atlas_db;Username=postgres;Password=YOUR_PASSWORD" deep-time-atlas
+```
+
+Then open <http://localhost:8080>.
 
 ## API
 
@@ -104,6 +124,7 @@ The API is read-only. Data changes go through the JSON files.
 | `GET /api/species` | Species and their colors |
 | `GET /api/artifacts` | All artifacts |
 | `GET /health` | `Healthy`, or status 503 if the database is unavailable |
+| `GET /alive` | `Healthy` while the process runs, without checking the database |
 
 The data changes only when the API starts, so answers are cached until then. Browsers revalidate them with an ETag and get `304 Not Modified` while nothing has changed.
 
@@ -126,7 +147,7 @@ The data changes only when the API starts, so answers are cached until then. Bro
 
 ## Images
 
-Photographs are linked from their original hosts and belong to their authors. Those from Wikimedia Commons link to the file page with the author and license. More than half of the photographs still come from other sites whose licenses have not been checked. They have to be replaced or cleared before a public release.
+Photographs are linked from their original hosts and belong to their authors. Those from Wikimedia Commons link to the file page with the author and license. More than half of the photographs still come from other sites whose licenses have not been checked. They will be replaced step by step.
 
 ## Not done yet
 
