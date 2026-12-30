@@ -1,5 +1,7 @@
 # Human Evolution Atlas
 
+[![Build](https://github.com/vkisssss/DeepTimeAtlas/actions/workflows/build.yml/badge.svg)](https://github.com/vkisssss/DeepTimeAtlas/actions/workflows/build.yml)
+
 An interactive map of human evolution, prehistoric migrations and early civilizations, from 2 million to 4,000 years ago.
 
 ![Map with the strata timeline at 800,000 years ago](docs/map.jpg)
@@ -126,7 +128,7 @@ Photographs are linked from their original hosts and belong to their authors. Th
 ## Not done yet
 
 - Public deployment
-- Automated tests and CI
+- Automated tests
 - Sources for the remaining 145 sites
 - Openly licensed photographs for all sites
 
