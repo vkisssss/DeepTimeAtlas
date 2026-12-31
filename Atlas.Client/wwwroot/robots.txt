@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deep-time-atlas.onrender.com/sitemap.xml

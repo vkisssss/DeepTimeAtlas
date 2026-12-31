@@ -7,6 +7,13 @@
 @inject NavigationManager Navigation
 
 <PageTitle>@(site?.Name ?? (notFound ? "Site Not Found" : "Site Details")) — Human Evolution Atlas</PageTitle>
+@if (site != null)
+{
+    <HeadContent>
+        <meta name="description" content="@($"{site.Name}, {site.Location}. {site.Age} Age, species, finds and sources in the Human Evolution Atlas.")" />
+        <link rel="canonical" href="@($"{Navigation.BaseUri}site/{site.Id}")" />
+    </HeadContent>
+}
 
 @if (notFound)
 {
